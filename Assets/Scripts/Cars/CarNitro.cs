@@ -30,6 +30,7 @@ public class CarNitro : MonoBehaviour
     {
         secondsLeft = Mathf.Min(secondsLeft + seconds, fullSeconds);
         chargeEffect.Play();
+        GetComponent<CarAudio>().PlayCharge(seconds);
     }
 
     public void Use()

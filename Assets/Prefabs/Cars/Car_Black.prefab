@@ -91,6 +91,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8462981232105992553}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 86c557b8577960ae56381c491d92125f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6379901267572388581}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
@@ -107,6 +110,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5398008409848700758}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 86c557b8577960ae56381c491d92125f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6733939351642577659}
     - targetCorrespondingSourceObject: {fileID: 250986125936358388, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3231774223860130005}
@@ -273,6 +279,28 @@ MonoBehaviour:
   maxSideLean: 3
   maxForwardLean: 1.8
   response: 8
+--- !u!114 &6733939351642577659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2991854030214915192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89ebfa1cc8aedbe45a132abe3dcc086f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarAudio
+  idle: {fileID: 7202058306009938779}
+  engine: {fileID: 769788153872958980}
+  tyres: {fileID: 4215643905362484164}
+  nitro: {fileID: 1732526295200557145}
+  wind: {fileID: 7069479129715406405}
+  enginePitch: 0.94
+  effects: {fileID: 4676900991010910058}
+  pickup: {fileID: 8300000, guid: 010168d3425710b4b8c352b98d2fa2f2, type: 3}
+  boostPad: {fileID: 8300000, guid: 5c4c86038c2e29f48a7ef42bff5d7388, type: 3}
+  impact: {fileID: 8300000, guid: 51b9885b93fa68343bd20cc633d20108, type: 3}
 --- !u!1 &4055358986057592080 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2090757852647683129, guid: 86c557b8577960ae56381c491d92125f, type: 3}
@@ -377,6 +405,98 @@ MonoBehaviour:
   tyreWidth: 0.3
   startSlip: 2.1
   stopSlip: 1.45
+--- !u!1001 &3225159031207565932
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2508192520831745730}
+    m_Modifications:
+    - target: {fileID: 2091137920005442780, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_Name
+      value: Car Sounds
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+--- !u!82 &769788153872958980 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 2768806889707002984, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &1732526295200557145 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 3803635619078795829, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &4215643905362484164 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 1604100358591660456, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &4676900991010910058 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 7792812443459499270, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6379901267572388581 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8380045980765153417, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &7069479129715406405 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 5681788858622831657, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &7202058306009938779 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 5706281532585058615, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 3225159031207565932}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6729302143020518604
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -38,6 +38,14 @@ public class CarController : MonoBehaviour
     public float ForwardSpeed { get; private set; }
     public float Steer { get; private set; }
 
+    // CarAudio reads these three.
+    public float MaxSpeed => maxSpeed;
+    public bool PadActive => padTimeLeft > 0f;
+
+    // A negative product means that the key points against the movement.
+    // With the key fully pressed, -10 means braking above 10 m/s (36 km/h).
+    public bool Braking => throttleInput * ForwardSpeed < -10f;
+
     // PlayerCarInput and PlayerHud reach the nitro of this car through here.
     public CarNitro Nitro { get; private set; }
 

@@ -15,6 +15,9 @@ public class CarSkidMarks : MonoBehaviour
     private bool sliding;
     private Vector3 lastPoint;
 
+    // CarAudio plays the tyre sound while this is true.
+    public bool Sliding => sliding;
+
     private void Awake()
     {
         wheel = GetComponent<CarWheel>();
