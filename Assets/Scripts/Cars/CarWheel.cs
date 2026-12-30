@@ -1,0 +1,74 @@
+using UnityEngine;
+
+// One wheel: holds up its corner of the car like a spring, and moves the wheel model.
+// Sits on Wheel_FL, Wheel_FR, Wheel_RL and Wheel_RR inside the car prefab.
+// CarController calls ApplySuspension every physics step. Update moves the model each frame.
+public class CarWheel : MonoBehaviour
+{
+    [SerializeField] private float steerAngle;          // degrees: 25 on the front wheels, 0 on the rear ones
+    [SerializeField] private float travel = 0.15f;      // metres the wheel can move up, and the same down
+    [SerializeField] private float damping = 5000f;     // stops the spring from bouncing
+    [SerializeField] private LayerMask groundLayers;    // what the car can drive on: Road and Obstacle
+
+    private CarController car;
+    private Rigidbody body;
+    private Vector3 restPosition;
+    private float radius;
+    private float springStrength;
+    private float compression;
+    private float spinAngle;
+
+    public bool IsGrounded { get; private set; }
+
+    private void Awake()
+    {
+        car = GetComponentInParent<CarController>();
+        body = GetComponentInParent<Rigidbody>();
+
+        // The car model stands on height 0, so the centre of a wheel is one radius above it.
+        restPosition = transform.localPosition;
+        radius = restPosition.y;
+
+        // At rest each spring supports a quarter of the car's weight at half compression.
+        springStrength = body.mass * Physics.gravity.magnitude / (4f * travel);
+    }
+
+    public void ApplySuspension()
+    {
+        // A ray goes down from the top of the spring. The closer the road, the more the spring is pressed.
+        Vector3 up = body.transform.up;
+        Vector3 springTop = body.transform.TransformPoint(restPosition + Vector3.up * travel);
+        float fullLength = 2f * travel + radius;
+
+        IsGrounded = Physics.Raycast(springTop, -up, out RaycastHit hit, fullLength, groundLayers);
+        if (!IsGrounded)
+        {
+            compression = 0f;
+            return;
+        }
+
+        compression = fullLength - hit.distance;
+        float upSpeed = Vector3.Dot(body.GetPointVelocity(springTop), up);
+
+        // After full travel, a rubber bump stop adds ten times the spring stiffness.
+        // This limits how far the body sinks on landing and at the bottom of a slope.
+        float pastTravel = Mathf.Max(0f, compression - 2f * travel);
+        float push = (compression + 10f * pastTravel) * springStrength - upSpeed * damping;
+
+        // A spring can push the car up, but the road never pulls it down.
+        if (push > 0f)
+        {
+            body.AddForceAtPosition(up * push, springTop);
+        }
+    }
+
+    private void Update()
+    {
+        // Rolling: in one full turn a wheel covers its own circumference.
+        spinAngle += car.ForwardSpeed / radius * Mathf.Rad2Deg * Time.deltaTime;
+
+        float height = Mathf.Min(compression - travel, travel);
+        transform.localPosition = restPosition + Vector3.up * height;
+        transform.localRotation = Quaternion.Euler(spinAngle, car.Steer * steerAngle, 0f);
+    }
+}
