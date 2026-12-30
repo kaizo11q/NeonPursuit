@@ -8,6 +8,7 @@ public class CarWheel : MonoBehaviour
     [SerializeField] private float steerAngle;          // degrees: 25 on the front wheels, 0 on the rear ones
     [SerializeField] private float travel = 0.15f;      // metres the wheel can move up, and the same down
     [SerializeField] private float damping = 5000f;     // stops the spring from bouncing
+    [SerializeField] private float roadHold = 18000f;   // newtons that keep a lifting wheel on the road
     [SerializeField] private LayerMask groundLayers;    // what the car can drive on: Road and Obstacle
 
     private CarController car;
@@ -54,12 +55,16 @@ public class CarWheel : MonoBehaviour
         // This limits how far the body sinks on landing and at the bottom of a slope.
         float pastTravel = Mathf.Max(0f, compression - 2f * travel);
         float push = (compression + 10f * pastTravel) * springStrength - upSpeed * damping;
+        push = Mathf.Max(push, 0f);
 
-        // A spring can push the car up, but the road never pulls it down.
-        if (push > 0f)
+        // When the car rises above its normal height, the tyre holds on to the road.
+        // Without this, a fast car takes off at the top of every hill.
+        if (compression < travel)
         {
-            body.AddForceAtPosition(up * push, springTop);
+            push -= roadHold * (1f - compression / travel);
         }
+
+        body.AddForceAtPosition(up * push, springTop);
     }
 
     private void Update()

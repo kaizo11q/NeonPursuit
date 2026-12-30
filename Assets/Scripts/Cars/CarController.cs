@@ -22,7 +22,7 @@ public class CarController : MonoBehaviour
     [SerializeField] private float turnSpeedAtMax = 55f;    // degrees per second at maxSpeed
     [SerializeField] private float speedForFullSteering = 10f; // m/s needed for full steering
     [SerializeField] private float steerResponse = 5f;      // how quickly the wheels follow the keys
-    [SerializeField] private float grip = 8f;               // how quickly a sideways slide stops
+    [SerializeField] private float grip = 12f;              // how quickly a sideways slide stops
     [SerializeField, Range(0f, 1f)] private float airSteering = 0.2f; // fraction of steering available in the air
 
     private Rigidbody body;

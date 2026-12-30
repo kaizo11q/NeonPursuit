@@ -4640,6 +4640,67 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!1 &7243721128176188462
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3188057284502003972}
+  - component: {fileID: 6660230177356610592}
+  m_Layer: 0
+  m_Name: Ground Shadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3188057284502003972
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7243721128176188462}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2508192520831745730}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6660230177356610592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7243721128176188462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0777d029ed3dffa4692f417d4aba19ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.DecalProjector
+  m_Material: {fileID: 2100000, guid: d21367bbf95c72e448dc99319ee9c2d8, type: 2}
+  m_DrawDistance: 150
+  m_FadeScale: 0.9
+  m_StartAngleFade: 180
+  m_EndAngleFade: 180
+  m_UVScale: {x: 1, y: 1}
+  m_UVBias: {x: 0, y: 0}
+  m_RenderingLayerMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ScaleMode: 0
+  m_Offset: {x: 0, y: 0, z: 0.5}
+  m_Size: {x: 2.9, y: 5.8, z: 1}
+  m_FadeFactor: 1
+  m_VisibleInScene: 1
+  version: 1
+  m_DecalLayerMask: 1
 --- !u!1 &8593892006203763258
 GameObject:
   m_ObjectHideFlags: 0
@@ -7122,6 +7183,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7829870031772340697}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 86c557b8577960ae56381c491d92125f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3188057284502003972}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
@@ -7135,6 +7199,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6678950285822611194}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 86c557b8577960ae56381c491d92125f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5398008409848700758}
     - targetCorrespondingSourceObject: {fileID: 250986125936358388, guid: 86c557b8577960ae56381c491d92125f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3231774223860130005}
@@ -7148,6 +7215,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 951416222624927729}
   m_SourcePrefab: {fileID: 100100000, guid: 86c557b8577960ae56381c491d92125f, type: 3}
+--- !u!4 &2058564440572646163 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4167280743394806330, guid: 86c557b8577960ae56381c491d92125f, type: 3}
+  m_PrefabInstance: {fileID: 2685371000363342121}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2508192520831745730 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 86c557b8577960ae56381c491d92125f, type: 3}
@@ -7252,7 +7324,7 @@ MonoBehaviour:
   turnSpeedAtMax: 55
   speedForFullSteering: 10
   steerResponse: 5
-  grip: 8
+  grip: 12
   airSteering: 0.2
 --- !u!114 &6678950285822611194
 MonoBehaviour:
@@ -7269,6 +7341,24 @@ MonoBehaviour:
   fullSeconds: 4
   chargeEffect: {fileID: 1362298412428511437}
   flames: {fileID: 8593892006203763258}
+--- !u!114 &5398008409848700758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2991854030214915192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd9db25ab1c7c284b973d0f806396dfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarBodyMotion
+  bodyModel: {fileID: 2058564440572646163}
+  sideLean: 0.12
+  forwardLean: 0.08
+  maxSideLean: 3
+  maxForwardLean: 1.8
+  response: 8
 --- !u!1 &4055358986057592080 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2090757852647683129, guid: 86c557b8577960ae56381c491d92125f, type: 3}
