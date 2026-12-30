@@ -3,6 +3,7 @@ using UnityEngine;
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
 // PlayerCarInput calls SetInput with the player's keys. Unity calls FixedUpdate before every physics step.
+// PickupCrate calls GiveNitro, and CarRespawn calls Teleport.
 public class CarController : MonoBehaviour
 {
     [Header("Speed in metres per second (10 m/s = 36 km/h)")]
@@ -11,6 +12,10 @@ public class CarController : MonoBehaviour
     [SerializeField] private float acceleration = 12f;
     [SerializeField] private float braking = 30f;
     [SerializeField] private float coasting = 5f;           // slowing down with no key pressed
+
+    [Header("Nitro")]
+    [SerializeField] private float nitroSpeed = 42f;        // replaces maxSpeed while the nitro lasts
+    [SerializeField] private float nitroAcceleration = 25f; // replaces acceleration while the nitro lasts
 
     [Header("Steering")]
     [SerializeField] private float turnSpeed = 80f;         // degrees per second at low speed
@@ -24,10 +29,14 @@ public class CarController : MonoBehaviour
     private CarWheel[] wheels;
     private float throttleInput;
     private float steerInput;
+    private float nitroTimeLeft;
 
     // CarWheel reads these two to spin and turn the wheel models.
     public float ForwardSpeed { get; private set; }
     public float Steer { get; private set; }
+
+    // PlayerHud reads this one.
+    public bool HasNitro => nitroTimeLeft > 0f;
 
     private void Awake()
     {
@@ -42,10 +51,29 @@ public class CarController : MonoBehaviour
         steerInput = steer;
     }
 
+    public void GiveNitro(float seconds)
+    {
+        nitroTimeLeft = seconds;
+    }
+
+    // Moves the car at once to another place. It drives on straight ahead with the given speed, or stands still with 0.
+    public void Teleport(Vector3 position, Quaternion rotation, float speed)
+    {
+        // Both the model and the physics body move now. The wheels use both in the next step.
+        transform.SetPositionAndRotation(position, rotation);
+        body.position = position;
+        body.rotation = rotation;
+        body.linearVelocity = rotation * Vector3.forward * speed;
+        body.angularVelocity = Vector3.zero;
+        Steer = 0f;
+        nitroTimeLeft = 0f;
+    }
+
     private void FixedUpdate()
     {
         ForwardSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
         Steer = Mathf.MoveTowards(Steer, steerInput, steerResponse * Time.fixedDeltaTime);
+        nitroTimeLeft -= Time.fixedDeltaTime;
 
         // Check all four springs before deciding which forces to apply this step.
         bool grounded = false;
@@ -70,16 +98,17 @@ public class CarController : MonoBehaviour
 
     private void ChangeSpeed()
     {
-        float wantedSpeed = throttleInput * (throttleInput > 0f ? maxSpeed : maxReverseSpeed);
+        float topSpeed = HasNitro ? nitroSpeed : maxSpeed;
+        float wantedSpeed = throttleInput * (throttleInput > 0f ? topSpeed : maxReverseSpeed);
 
-        float rate = acceleration;
-        if (throttleInput == 0f)
-        {
-            rate = coasting;
-        }
-        else if (throttleInput * ForwardSpeed < 0f)
+        float rate = HasNitro ? nitroAcceleration : acceleration;
+        if (throttleInput * ForwardSpeed < 0f)
         {
             rate = braking;     // the key points against the movement
+        }
+        else if (throttleInput == 0f || ForwardSpeed > topSpeed)
+        {
+            rate = coasting;    // no key, or still faster than the top speed after a nitro
         }
 
         float newSpeed = Mathf.MoveTowards(ForwardSpeed, wantedSpeed, rate * Time.fixedDeltaTime);
