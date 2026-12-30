@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Reads the keys of one player and passes them to that player's car.
-// Sits on Player1 and Player2. Each of them has its own three actions, so each has its own keys.
+// Sits on Player1 and Player2. Each of them has its own four actions, so each has its own keys.
 // Unity calls Update every frame.
 public class PlayerCarInput : MonoBehaviour
 {
@@ -10,6 +10,8 @@ public class PlayerCarInput : MonoBehaviour
     [SerializeField] private InputActionReference throttleAction;
     [SerializeField] private InputActionReference steerAction;
     [SerializeField] private InputActionReference nitroAction;
+    [SerializeField] private InputActionReference jumpAction;
+    [SerializeField] private float jumpSpeed = 6f;          // metres per second upwards
 
     private CarController car;
 
@@ -23,6 +25,7 @@ public class PlayerCarInput : MonoBehaviour
         throttleAction.action.Enable();
         steerAction.action.Enable();
         nitroAction.action.Enable();
+        jumpAction.action.Enable();
     }
 
     private void OnDisable()
@@ -30,6 +33,7 @@ public class PlayerCarInput : MonoBehaviour
         throttleAction.action.Disable();
         steerAction.action.Disable();
         nitroAction.action.Disable();
+        jumpAction.action.Disable();
         car.SetInput(0f, 0f);
         car.Nitro.Stop();
     }
@@ -39,6 +43,12 @@ public class PlayerCarInput : MonoBehaviour
         float throttle = throttleAction.action.ReadValue<float>();
         float steer = steerAction.action.ReadValue<float>();
         car.SetInput(throttle, steer);
+
+        // One press is one jump. The time stands still in the pause screen, so a press there does not count.
+        if (jumpAction.action.WasPressedThisFrame() && Time.timeScale > 0f)
+        {
+            car.Jump(jumpSpeed);
+        }
 
         // Releasing the key saves the rest of the charge.
         if (nitroAction.action.IsPressed())

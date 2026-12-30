@@ -61,8 +61,8 @@ public class CarWheel : MonoBehaviour
         push = Mathf.Max(push, 0f);
 
         // When the car rises above its normal height, the tyre holds on to the road.
-        // Without this, a fast car takes off at the top of every hill.
-        if (compression < travel)
+        // Without this, a fast car takes off at the top of every hill. A jump needs the opposite.
+        if (compression < travel && !car.LeavingRoad)
         {
             push -= roadHold * (1f - compression / travel);
         }

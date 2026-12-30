@@ -11,6 +11,8 @@ public class CarRespawn : MonoBehaviour
     [SerializeField] private CinemachineCamera followCamera;
     [SerializeField] private float fallLimit = 6f;          // metres below the last checkpoint
     [SerializeField] private float overturnedLimit = 2f;    // seconds on the side or roof
+    [SerializeField] private AudioSource sound;
+    [SerializeField] private AudioClip respawnSound;
 
     private CarController car;
     private Vector3 startPosition;
@@ -39,6 +41,7 @@ public class CarRespawn : MonoBehaviour
     public void RetryFromCheckpoint()
     {
         MoveCar(0f);
+        sound.PlayOneShot(respawnSound, 0.5f);
     }
 
     // From now until the next checkpoint, the car comes back to the start.

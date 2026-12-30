@@ -3,7 +3,7 @@ using UnityEngine;
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
 // PlayerCarInput calls SetInput with the player's keys. Unity calls FixedUpdate before every physics step.
-// CarRespawn calls Teleport. BoostPad calls StartPadBoost.
+// CarRespawn calls Teleport. BoostPad calls StartPadBoost. PlayerCarInput calls Jump.
 public class CarController : MonoBehaviour
 {
     [Header("Speed in metres per second (10 m/s = 36 km/h)")]
@@ -33,6 +33,8 @@ public class CarController : MonoBehaviour
     private float throttleInput;
     private float steerInput;
     private float padTimeLeft;
+    private float jumpTimeLeft;
+    private bool grounded;                                  // at least one wheel touches the road
 
     // CarWheel reads these two to spin and turn the wheel models.
     public float ForwardSpeed { get; private set; }
@@ -41,6 +43,9 @@ public class CarController : MonoBehaviour
     // CarAudio reads these three.
     public float MaxSpeed => maxSpeed;
     public bool PadActive => padTimeLeft > 0f;
+
+    // For a moment after a jump, the tyres must let go of the road.
+    public bool LeavingRoad => jumpTimeLeft > 0f;
 
     // A negative product means that the key points against the movement.
     // With the key fully pressed, -10 means braking above 10 m/s (36 km/h).
@@ -74,6 +79,7 @@ public class CarController : MonoBehaviour
         body.angularVelocity = Vector3.zero;
         Steer = 0f;
         padTimeLeft = 0f;
+        jumpTimeLeft = 0f;
         Nitro.Stop();
     }
 
@@ -83,13 +89,28 @@ public class CarController : MonoBehaviour
         padTimeLeft = duration;
     }
 
+    // Throws the car up. It works only on the road, so nobody can jump again in the air.
+    public void Jump(float upSpeed)
+    {
+        if (!grounded || LeavingRoad)
+        {
+            return;
+        }
+
+        jumpTimeLeft = 0.3f;
+        Vector3 velocity = body.linearVelocity;
+        velocity.y = upSpeed;
+        body.linearVelocity = velocity;
+        GetComponent<CarAudio>().PlayJump();
+    }
+
     private void FixedUpdate()
     {
         ForwardSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
         Steer = Mathf.MoveTowards(Steer, steerInput, steerResponse * Time.fixedDeltaTime);
 
         // Check all four springs before deciding which forces to apply this step.
-        bool grounded = false;
+        grounded = false;
         foreach (CarWheel wheel in wheels)
         {
             wheel.ApplySuspension();
@@ -99,7 +120,7 @@ public class CarController : MonoBehaviour
             }
         }
 
-        Turn(grounded);
+        Turn();
 
         // Only the tyres can accelerate, brake or resist a sideways slide.
         if (grounded)
@@ -111,6 +132,10 @@ public class CarController : MonoBehaviour
         if (padTimeLeft > 0f)
         {
             padTimeLeft -= Time.fixedDeltaTime;
+        }
+        if (jumpTimeLeft > 0f)
+        {
+            jumpTimeLeft -= Time.fixedDeltaTime;
         }
     }
 
@@ -142,7 +167,7 @@ public class CarController : MonoBehaviour
         body.AddForce(transform.forward * (newSpeed - ForwardSpeed), ForceMode.VelocityChange);
     }
 
-    private void Turn(bool grounded)
+    private void Turn()
     {
         // The faster the car, the wider it turns. A parked car cannot turn, and reverse turns the other way.
         float speedShare = Mathf.Abs(ForwardSpeed) / maxSpeed;

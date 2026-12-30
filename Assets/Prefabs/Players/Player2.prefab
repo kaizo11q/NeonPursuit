@@ -69,6 +69,10 @@ PrefabInstance:
       value: Player2 HUD
       objectReference: {fileID: 0}
     - target: {fileID: 2850652990117754081, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+      propertyPath: jumpAction
+      value: 
+      objectReference: {fileID: 1108781531680908244, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
+    - target: {fileID: 2850652990117754081, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
       propertyPath: nitroAction
       value: 
       objectReference: {fileID: -8946292637212431450, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
@@ -96,6 +100,10 @@ PrefabInstance:
       propertyPath: chosenCar
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 4957474228302676461, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+      propertyPath: playerNumber
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8209476082371295109, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
       propertyPath: m_Name
       value: Player2
@@ -107,5 +115,56 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8209476082371295109, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8726485049307261393}
   m_SourcePrefab: {fileID: 100100000, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+--- !u!1 &2025410392712325437 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8209476082371295109, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+  m_PrefabInstance: {fileID: 7923625070420745912}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8726485049307261393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025410392712325437}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f09ea477302a9e468844892e7df8f15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComputerDriver
+  cars: {fileID: 2970725998320705365}
+  respawn: {fileID: 2222120985549715587}
+  path: {fileID: 0}
+  race: {fileID: 0}
+  lookAheadTime: 0.45
+  fullSteerAngle: 12
+  brakeAngle: 16
+  throttleInFront: 0.92
+  stuckSeconds: 2.5
+--- !u!114 &2222120985549715587 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8295859514300655163, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+  m_PrefabInstance: {fileID: 7923625070420745912}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025410392712325437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be55ddbaca41f8849a673b399eb9ad86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarRespawn
+--- !u!114 &2970725998320705365 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4957474228302676461, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+  m_PrefabInstance: {fileID: 7923625070420745912}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025410392712325437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 036b5ea1f3794be489923d5a2f1e64e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCars

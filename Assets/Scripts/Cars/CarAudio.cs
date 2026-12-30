@@ -17,6 +17,7 @@ public class CarAudio : MonoBehaviour
     [SerializeField] private AudioClip pickup;
     [SerializeField] private AudioClip boostPad;
     [SerializeField] private AudioClip impact;
+    [SerializeField] private AudioClip jump;
 
     private CarController car;
     private CarSkidMarks[] rearTyres;
@@ -111,6 +112,12 @@ public class CarAudio : MonoBehaviour
     public void PlayCharge(float seconds)
     {
         effects.PlayOneShot(pickup, seconds >= 4f ? 0.52f : 0.37f);
+    }
+
+    // CarController calls this when the player presses the jump key.
+    public void PlayJump()
+    {
+        effects.PlayOneShot(jump, 0.5f);
     }
 
     private void OnCollisionEnter(Collision collision)

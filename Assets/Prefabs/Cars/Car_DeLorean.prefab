@@ -368,6 +368,7 @@ MonoBehaviour:
   pickup: {fileID: 8300000, guid: 010168d3425710b4b8c352b98d2fa2f2, type: 3}
   boostPad: {fileID: 8300000, guid: 5c4c86038c2e29f48a7ef42bff5d7388, type: 3}
   impact: {fileID: 8300000, guid: 51b9885b93fa68343bd20cc633d20108, type: 3}
+  jump: {fileID: 8300000, guid: bae2c65c33174d34ebd67454b756c73f, type: 3}
 --- !u!1 &4074211328299936514 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2090757852647683129, guid: 0e7638e0c8aadfe0c794f029530e96e0, type: 3}

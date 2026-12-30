@@ -4,14 +4,20 @@ using UnityEngine;
 // Sits on Player1 and Player2. Checkpoint calls ReachCheckpoint, and FinishGate calls ReachFinish.
 public class PlayerProgress : MonoBehaviour
 {
+    [SerializeField] private PlayerCars cars;
     [SerializeField] private CarRespawn respawn;
     [SerializeField] private float sideOffset = -4f;    // metres from the middle of the road, minus is left
+    [SerializeField] private AudioSource sound;
+    [SerializeField] private AudioClip checkpointSound;
 
     private int checkpointCount;
     private int lastCheckpoint;
 
-    // PlayerHud shows the lap.
+    // PlayerHud shows the lap. RaceManager uses all four to find the place and the winner.
     public int Lap { get; private set; }
+    public int CheckpointsPassed => lastCheckpoint;
+    public bool AllCheckpointsPassed => lastCheckpoint == checkpointCount;
+    public Vector3 CarPosition => cars.Current.transform.position;
 
     private void Start()
     {
@@ -29,6 +35,7 @@ public class PlayerProgress : MonoBehaviour
         }
 
         lastCheckpoint = checkpoint.Number;
+        sound.PlayOneShot(checkpointSound, 0.4f);
 
         // Each player comes back on his own side of the road, so two cars never land on each other.
         Transform place = checkpoint.transform;
