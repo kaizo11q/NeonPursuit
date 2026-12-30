@@ -44,7 +44,7 @@ public class CarController : MonoBehaviour
     public float MaxSpeed => maxSpeed;
     public bool PadActive => padTimeLeft > 0f;
 
-    // For a moment after a jump, the tyres must let go of the road.
+    // During a jump and for a moment after the landing, the tyres do not pull the car to the road.
     public bool LeavingRoad => jumpTimeLeft > 0f;
 
     // A negative product means that the key points against the movement.
@@ -89,7 +89,7 @@ public class CarController : MonoBehaviour
         padTimeLeft = duration;
     }
 
-    // Throws the car up. It works only on the road, so nobody can jump again in the air.
+    // Throws the car up. It works only on the road, so nobody can jump again in the air or at the moment of landing.
     public void Jump(float upSpeed)
     {
         if (!grounded || LeavingRoad)
@@ -133,7 +133,8 @@ public class CarController : MonoBehaviour
         {
             padTimeLeft -= Time.fixedDeltaTime;
         }
-        if (jumpTimeLeft > 0f)
+        // The timer waits while the car is in the air, so the tyres also do not pull it down hard when it lands.
+        if (jumpTimeLeft > 0f && grounded)
         {
             jumpTimeLeft -= Time.fixedDeltaTime;
         }

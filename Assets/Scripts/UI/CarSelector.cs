@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// One half of the car selection screen: one player looks through the five cars and picks one.
+// One half of the car selection screen: one player looks through all the cars and picks one.
 // Sits on the Player 1 and Player 2 objects of the car selection panel.
 // MainMenu calls Open. The buttons call Next, Previous and Confirm. Unity calls Update every frame.
 public class CarSelector : MonoBehaviour
@@ -16,7 +16,7 @@ public class CarSelector : MonoBehaviour
         public float secondsTo100;
     }
 
-    [SerializeField] private CarInfo[] cars;            // Black, Rusty, Pink, DeLorean, Police, as in PlayerCars
+    [SerializeField] private CarInfo[] cars;            // in the same order as in PlayerCars
     [SerializeField] private int chosen;
     [SerializeField] private float turnSpeed = 30f;     // degrees per second on the stage
 
