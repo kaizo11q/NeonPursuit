@@ -4,7 +4,7 @@ using UnityEngine;
 // Unity calls LateUpdate after the car has moved.
 public class MiniMap : MonoBehaviour
 {
-    [SerializeField] private Transform car;
+    [SerializeField] private PlayerCars cars;
     [SerializeField] private RectTransform arrow;
 
     [Header("World X and Z at the corners of the map, in metres")]
@@ -14,6 +14,7 @@ public class MiniMap : MonoBehaviour
     private void LateUpdate()
     {
         // Anchors go from (0, 0) at the bottom left to (1, 1) at the top right.
+        Transform car = cars.Current.transform;
         Vector3 position = car.position;
         float x = Mathf.InverseLerp(bottomLeft.x, topRight.x, position.x);
         float y = Mathf.InverseLerp(bottomLeft.y, topRight.y, position.z);

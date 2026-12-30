@@ -1,0 +1,26 @@
+using Unity.Cinemachine;
+using UnityEngine;
+
+// Holds the five cars of one player. All of them stand on the same start place, and only the chosen one is switched on.
+// Sits on Player1 and Player2. The other scripts of the player ask it for the car with Current.
+// Unity calls Awake once, before the first frame.
+public class PlayerCars : MonoBehaviour
+{
+    // The order is Black, Rusty, Pink, DeLorean, Police.
+    [SerializeField] private CarController[] cars;
+    [SerializeField, Range(0, 4)] private int chosenCar;
+    [SerializeField] private CinemachineCamera followCamera;
+
+    public CarController Current => cars[chosenCar];
+
+    private void Awake()
+    {
+        for (int i = 0; i < cars.Length; i++)
+        {
+            cars[i].gameObject.SetActive(i == chosenCar);
+        }
+
+        followCamera.Follow = Current.transform;
+        followCamera.LookAt = Current.transform;
+    }
+}

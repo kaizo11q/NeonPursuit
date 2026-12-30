@@ -3,15 +3,16 @@ using UnityEngine;
 
 // Remembers the last checkpoint of one car, and brings the car back when it falls off the road
 // or stays on its side or roof.
-// Sits on Player1. PlayerProgress calls SaveCheckpoint, SaveStart and GoToStart.
+// Sits on Player1 and Player2. PlayerProgress calls SaveCheckpoint, SaveStart and GoToStart.
 // Unity calls FixedUpdate before every physics step.
 public class CarRespawn : MonoBehaviour
 {
-    [SerializeField] private CarController car;
+    [SerializeField] private PlayerCars cars;
     [SerializeField] private CinemachineCamera followCamera;
     [SerializeField] private float fallLimit = 6f;          // metres below the last checkpoint
     [SerializeField] private float overturnedLimit = 2f;    // seconds on the side or roof
 
+    private CarController car;
     private Vector3 startPosition;
     private Quaternion startRotation;
     private Vector3 checkpointPosition;
@@ -20,6 +21,8 @@ public class CarRespawn : MonoBehaviour
 
     private void Start()
     {
+        car = cars.Current;
+
         // Until the first checkpoint, the car comes back to where it started.
         startPosition = car.transform.position;
         startRotation = car.transform.rotation;

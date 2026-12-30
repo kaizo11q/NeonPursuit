@@ -2,14 +2,21 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Reads the keys of one player and passes them to that player's car.
-// Sits on the Player1 object in the track scene. The car is a child of that object.
+// Sits on Player1 and Player2. Each of them has its own three actions, so each has its own keys.
 // Unity calls Update every frame.
 public class PlayerCarInput : MonoBehaviour
 {
-    [SerializeField] private CarController car;
+    [SerializeField] private PlayerCars cars;
     [SerializeField] private InputActionReference throttleAction;
     [SerializeField] private InputActionReference steerAction;
     [SerializeField] private InputActionReference nitroAction;
+
+    private CarController car;
+
+    private void Awake()
+    {
+        car = cars.Current;
+    }
 
     private void OnEnable()
     {

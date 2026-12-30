@@ -2,11 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Shows the player's speed, lap, new lap message and nitro bar.
-// Sits on the HUD canvas inside Player1. Unity calls Update every frame.
+// Sits on the HUD canvas inside Player1 and Player2. Unity calls Update every frame.
 public class PlayerHud : MonoBehaviour
 {
     [SerializeField] private PlayerProgress progress;
-    [SerializeField] private CarController car;
+    [SerializeField] private PlayerCars cars;
     [SerializeField] private Text lapText;
     [SerializeField] private Text messageText;
     [SerializeField] private Text speedText;
@@ -15,6 +15,7 @@ public class PlayerHud : MonoBehaviour
     [SerializeField] private Slider nitroBar;
     [SerializeField] private float messageSeconds = 1.5f;
 
+    private CarController car;
     private int shownLap;
     private Rigidbody body;
     private int shownSpeed;
@@ -22,6 +23,7 @@ public class PlayerHud : MonoBehaviour
 
     private void Start()
     {
+        car = cars.Current;
         body = car.GetComponent<Rigidbody>();
         shownSpeed = -1;
         shownLap = 1;

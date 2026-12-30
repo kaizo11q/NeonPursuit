@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Remembers how far one player is on the track, and counts the laps.
-// Sits on Player1. Checkpoint calls ReachCheckpoint, and FinishGate calls ReachFinish.
+// Sits on Player1 and Player2. Checkpoint calls ReachCheckpoint, and FinishGate calls ReachFinish.
 public class PlayerProgress : MonoBehaviour
 {
     [SerializeField] private CarRespawn respawn;
