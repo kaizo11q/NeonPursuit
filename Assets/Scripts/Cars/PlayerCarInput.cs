@@ -9,17 +9,20 @@ public class PlayerCarInput : MonoBehaviour
     [SerializeField] private CarController car;
     [SerializeField] private InputActionReference throttleAction;
     [SerializeField] private InputActionReference steerAction;
+    [SerializeField] private InputActionReference nitroAction;
 
     private void OnEnable()
     {
         throttleAction.action.Enable();
         steerAction.action.Enable();
+        nitroAction.action.Enable();
     }
 
     private void OnDisable()
     {
         throttleAction.action.Disable();
         steerAction.action.Disable();
+        nitroAction.action.Disable();
         car.SetInput(0f, 0f);
     }
 
@@ -28,5 +31,11 @@ public class PlayerCarInput : MonoBehaviour
         float throttle = throttleAction.action.ReadValue<float>();
         float steer = steerAction.action.ReadValue<float>();
         car.SetInput(throttle, steer);
+
+        // One press starts the nitro. It then runs until it is empty.
+        if (nitroAction.action.WasPressedThisFrame())
+        {
+            car.Nitro.Use();
+        }
     }
 }

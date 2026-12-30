@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Shows the lap of one player, and a short message for a new lap or a nitro.
+// Shows the lap and the nitro bar of one player, and a short message for a new lap.
 // Sits on the HUD canvas inside Player1. Unity calls Update every frame.
 public class PlayerHud : MonoBehaviour
 {
@@ -9,6 +9,7 @@ public class PlayerHud : MonoBehaviour
     [SerializeField] private CarController car;
     [SerializeField] private Text lapText;
     [SerializeField] private Text messageText;
+    [SerializeField] private Slider nitroBar;
     [SerializeField] private float messageSeconds = 1.5f;
 
     private int shownLap;
@@ -19,6 +20,7 @@ public class PlayerHud : MonoBehaviour
         shownLap = 1;
         messageTimeLeft = 0f;
         lapText.text = "LAP 1";
+        messageText.text = "";
     }
 
     private void Update()
@@ -34,7 +36,9 @@ public class PlayerHud : MonoBehaviour
         messageTimeLeft -= Time.deltaTime;
         if (messageTimeLeft <= 0f)
         {
-            messageText.text = car.HasNitro ? "NITRO" : "";
+            messageText.text = "";
         }
+
+        nitroBar.value = car.Nitro.Charge;
     }
 }

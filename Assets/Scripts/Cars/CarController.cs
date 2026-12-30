@@ -3,7 +3,7 @@ using UnityEngine;
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
 // PlayerCarInput calls SetInput with the player's keys. Unity calls FixedUpdate before every physics step.
-// PickupCrate calls GiveNitro, and CarRespawn calls Teleport.
+// CarRespawn calls Teleport.
 public class CarController : MonoBehaviour
 {
     [Header("Speed in metres per second (10 m/s = 36 km/h)")]
@@ -13,9 +13,9 @@ public class CarController : MonoBehaviour
     [SerializeField] private float braking = 30f;
     [SerializeField] private float coasting = 5f;           // slowing down with no key pressed
 
-    [Header("Nitro")]
-    [SerializeField] private float nitroSpeed = 42f;        // replaces maxSpeed while the nitro lasts
-    [SerializeField] private float nitroAcceleration = 25f; // replaces acceleration while the nitro lasts
+    [Header("While the nitro runs")]
+    [SerializeField] private float nitroSpeed = 42f;        // replaces maxSpeed
+    [SerializeField] private float nitroAcceleration = 25f; // replaces acceleration
 
     [Header("Steering")]
     [SerializeField] private float turnSpeed = 80f;         // degrees per second at low speed
@@ -29,19 +29,19 @@ public class CarController : MonoBehaviour
     private CarWheel[] wheels;
     private float throttleInput;
     private float steerInput;
-    private float nitroTimeLeft;
 
     // CarWheel reads these two to spin and turn the wheel models.
     public float ForwardSpeed { get; private set; }
     public float Steer { get; private set; }
 
-    // PlayerHud reads this one.
-    public bool HasNitro => nitroTimeLeft > 0f;
+    // PlayerCarInput and PlayerHud reach the nitro of this car through here.
+    public CarNitro Nitro { get; private set; }
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
         wheels = GetComponentsInChildren<CarWheel>();
+        Nitro = GetComponent<CarNitro>();
     }
 
     // Both values go from -1 to 1. Throttle: back to forward. Steer: left to right.
@@ -49,11 +49,6 @@ public class CarController : MonoBehaviour
     {
         throttleInput = throttle;
         steerInput = steer;
-    }
-
-    public void GiveNitro(float seconds)
-    {
-        nitroTimeLeft = seconds;
     }
 
     // Moves the car at once to another place. It drives on straight ahead with the given speed, or stands still with 0.
@@ -66,14 +61,13 @@ public class CarController : MonoBehaviour
         body.linearVelocity = rotation * Vector3.forward * speed;
         body.angularVelocity = Vector3.zero;
         Steer = 0f;
-        nitroTimeLeft = 0f;
+        Nitro.Stop();
     }
 
     private void FixedUpdate()
     {
         ForwardSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
         Steer = Mathf.MoveTowards(Steer, steerInput, steerResponse * Time.fixedDeltaTime);
-        nitroTimeLeft -= Time.fixedDeltaTime;
 
         // Check all four springs before deciding which forces to apply this step.
         bool grounded = false;
@@ -98,15 +92,18 @@ public class CarController : MonoBehaviour
 
     private void ChangeSpeed()
     {
-        float topSpeed = HasNitro ? nitroSpeed : maxSpeed;
-        float wantedSpeed = throttleInput * (throttleInput > 0f ? topSpeed : maxReverseSpeed);
+        float topSpeed = Nitro.IsActive ? nitroSpeed : maxSpeed;
+        float rate = Nitro.IsActive ? nitroAcceleration : acceleration;
 
-        float rate = HasNitro ? nitroAcceleration : acceleration;
-        if (throttleInput * ForwardSpeed < 0f)
+        // The nitro pushes forward even without the key. The brake still works.
+        float throttle = Nitro.IsActive && throttleInput == 0f ? 1f : throttleInput;
+        float wantedSpeed = throttle * (throttle > 0f ? topSpeed : maxReverseSpeed);
+
+        if (throttle * ForwardSpeed < 0f)
         {
             rate = braking;     // the key points against the movement
         }
-        else if (throttleInput == 0f || ForwardSpeed > topSpeed)
+        else if (throttle == 0f || ForwardSpeed > topSpeed)
         {
             rate = coasting;    // no key, or still faster than the top speed after a nitro
         }

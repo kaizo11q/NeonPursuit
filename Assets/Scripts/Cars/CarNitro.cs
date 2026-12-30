@@ -1,0 +1,66 @@
+using UnityEngine;
+
+// The nitro of one car. Crates charge it, and the player's nitro key starts it.
+// Once started, it runs until it is empty.
+// Sits on the root object of the car prefab, next to CarController.
+// PickupCrate calls AddCharge, PlayerCarInput calls Use, and CarController calls Stop when the car is moved.
+// Unity calls FixedUpdate before every physics step.
+public class CarNitro : MonoBehaviour
+{
+    [SerializeField] private float fullSeconds = 4f;        // how long a full charge lasts
+
+    [Header("Effects (children of the car)")]
+    [SerializeField] private ParticleSystem chargeEffect;   // one burst for every crate
+    [SerializeField] private GameObject flames;             // flames and a light behind the car
+
+    private float secondsLeft;
+
+    // CarController drives faster while this is true.
+    public bool IsActive { get; private set; }
+
+    // From 0 (empty) to 1 (full). PlayerHud shows it as a bar.
+    public float Charge => secondsLeft / fullSeconds;
+
+    private void Start()
+    {
+        secondsLeft = 0f;
+        Stop();
+    }
+
+    public void AddCharge(float seconds)
+    {
+        secondsLeft = Mathf.Min(secondsLeft + seconds, fullSeconds);
+        chargeEffect.Play();
+    }
+
+    public void Use()
+    {
+        if (secondsLeft > 0f)
+        {
+            IsActive = true;
+            flames.SetActive(true);
+        }
+    }
+
+    // The rest of the charge stays for later.
+    public void Stop()
+    {
+        IsActive = false;
+        flames.SetActive(false);
+    }
+
+    private void FixedUpdate()
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        secondsLeft -= Time.fixedDeltaTime;
+        if (secondsLeft <= 0f)
+        {
+            secondsLeft = 0f;
+            Stop();
+        }
+    }
+}

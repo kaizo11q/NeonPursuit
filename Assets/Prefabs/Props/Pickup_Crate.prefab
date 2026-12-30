@@ -105,7 +105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b85cf85ce756daf44a0f09293e784586, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupCrate
-  nitroSeconds: 3
+  nitroSeconds: 2
   comesBackAfter: 5
   rotateSpeed: 90
   bobHeight: 0.2

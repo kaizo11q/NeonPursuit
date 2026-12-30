@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// A crate that gives nitro to the car that drives into it, and comes back a few seconds later.
+// A crate that charges the nitro of the car that drives into it, and comes back a few seconds later.
 // Sits on the Pickup_Crate prefab, next to its trigger sphere.
 // Unity calls OnTriggerEnter when a car touches the sphere, and Update every frame.
 public class PickupCrate : MonoBehaviour
 {
-    [SerializeField] private float nitroSeconds = 3f;
+    [SerializeField] private float nitroSeconds = 2f;      // half of a full charge
     [SerializeField] private float comesBackAfter = 5f;    // seconds
 
     [Header("Idle animation")]
@@ -29,13 +29,13 @@ public class PickupCrate : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        CarController car = other.GetComponentInParent<CarController>();
-        if (car == null)
+        CarNitro nitro = other.GetComponentInParent<CarNitro>();
+        if (nitro == null)
         {
             return;
         }
 
-        car.GiveNitro(nitroSeconds);
+        nitro.AddCharge(nitroSeconds);
 
         // Invoke still runs while the crate is switched off. A coroutine would stop.
         Invoke(nameof(ComeBack), comesBackAfter);
