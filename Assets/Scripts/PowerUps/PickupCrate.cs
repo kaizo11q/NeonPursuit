@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// A crate that charges the nitro of the car that drives into it, and comes back a few seconds later.
-// Sits on the Pickup_Crate prefab, next to its trigger sphere.
+// A crate or bottle that charges the nitro of the car that drives into it, and comes back a few seconds later.
+// Sits on the Pickup_Crate and Nitro_Bottle prefabs, next to the trigger sphere.
 // Unity calls OnTriggerEnter when a car touches the sphere, and Update every frame.
 public class PickupCrate : MonoBehaviour
 {

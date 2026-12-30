@@ -1,9 +1,8 @@
 using UnityEngine;
 
-// The nitro of one car. Crates charge it, and the player's nitro key starts it.
-// Once started, it runs until it is empty.
+// Crates charge the nitro. Holding the key spends the charge, releasing it saves the rest.
 // Sits on the root object of the car prefab, next to CarController.
-// PickupCrate calls AddCharge, PlayerCarInput calls Use, and CarController calls Stop when the car is moved.
+// PickupCrate calls AddCharge. PlayerCarInput calls Use or Stop. Teleport also stops the nitro.
 // Unity calls FixedUpdate before every physics step.
 public class CarNitro : MonoBehaviour
 {
@@ -35,7 +34,7 @@ public class CarNitro : MonoBehaviour
 
     public void Use()
     {
-        if (secondsLeft > 0f)
+        if (!IsActive && secondsLeft > 0f)
         {
             IsActive = true;
             flames.SetActive(true);

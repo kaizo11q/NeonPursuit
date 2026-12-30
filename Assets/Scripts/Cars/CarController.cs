@@ -3,7 +3,7 @@ using UnityEngine;
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
 // PlayerCarInput calls SetInput with the player's keys. Unity calls FixedUpdate before every physics step.
-// CarRespawn calls Teleport.
+// CarRespawn calls Teleport. BoostPad calls StartPadBoost.
 public class CarController : MonoBehaviour
 {
     [Header("Speed in metres per second (10 m/s = 36 km/h)")]
@@ -17,6 +17,9 @@ public class CarController : MonoBehaviour
     [SerializeField] private float nitroSpeed = 42f;        // replaces maxSpeed
     [SerializeField] private float nitroAcceleration = 25f; // replaces acceleration
 
+    [Header("After a boost pad")]
+    [SerializeField] private float padSpeed = 39f;          // between maxSpeed and nitroSpeed
+
     [Header("Steering")]
     [SerializeField] private float turnSpeed = 80f;         // degrees per second at low speed
     [SerializeField] private float turnSpeedAtMax = 55f;    // degrees per second at maxSpeed
@@ -29,6 +32,7 @@ public class CarController : MonoBehaviour
     private CarWheel[] wheels;
     private float throttleInput;
     private float steerInput;
+    private float padTimeLeft;
 
     // CarWheel reads these two to spin and turn the wheel models.
     public float ForwardSpeed { get; private set; }
@@ -61,7 +65,14 @@ public class CarController : MonoBehaviour
         body.linearVelocity = rotation * Vector3.forward * speed;
         body.angularVelocity = Vector3.zero;
         Steer = 0f;
+        padTimeLeft = 0f;
         Nitro.Stop();
+    }
+
+    // A fresh pad restarts the timer. Touching two pads together cannot double it.
+    public void StartPadBoost(float duration)
+    {
+        padTimeLeft = duration;
     }
 
     private void FixedUpdate()
@@ -88,15 +99,26 @@ public class CarController : MonoBehaviour
             ChangeSpeed();
             ApplySideGrip();
         }
+
+        if (padTimeLeft > 0f)
+        {
+            padTimeLeft -= Time.fixedDeltaTime;
+        }
     }
 
     private void ChangeSpeed()
     {
-        float topSpeed = Nitro.IsActive ? nitroSpeed : maxSpeed;
-        float rate = Nitro.IsActive ? nitroAcceleration : acceleration;
+        bool boost = padTimeLeft > 0f;
+        float topSpeed = boost ? padSpeed : maxSpeed;
+        if (Nitro.IsActive)
+        {
+            topSpeed = nitroSpeed;
+        }
 
-        // The nitro pushes forward even without the key. The brake still works.
-        float throttle = Nitro.IsActive && throttleInput == 0f ? 1f : throttleInput;
+        // Both boosts push forward, but the brake still works.
+        bool pushing = Nitro.IsActive || boost;
+        float rate = pushing ? nitroAcceleration : acceleration;
+        float throttle = pushing && throttleInput == 0f ? 1f : throttleInput;
         float wantedSpeed = throttle * (throttle > 0f ? topSpeed : maxReverseSpeed);
 
         if (throttle * ForwardSpeed < 0f)

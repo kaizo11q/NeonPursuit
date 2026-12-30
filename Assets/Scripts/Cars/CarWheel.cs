@@ -20,6 +20,8 @@ public class CarWheel : MonoBehaviour
     private float spinAngle;
 
     public bool IsGrounded { get; private set; }
+    // The skid marks use the same contact point and normal as the suspension.
+    public RaycastHit GroundHit { get; private set; }
 
     private void Awake()
     {
@@ -42,6 +44,7 @@ public class CarWheel : MonoBehaviour
         float fullLength = 2f * travel + radius;
 
         IsGrounded = Physics.Raycast(springTop, -up, out RaycastHit hit, fullLength, groundLayers);
+        GroundHit = hit;
         if (!IsGrounded)
         {
             compression = 0f;

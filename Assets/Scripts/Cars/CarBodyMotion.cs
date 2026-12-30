@@ -6,7 +6,7 @@ using UnityEngine;
 // Unity calls FixedUpdate before every physics step and Update every frame.
 public class CarBodyMotion : MonoBehaviour
 {
-    [SerializeField] private Transform bodyModel;           // the child "Body"; the wheels are separate and stay flat
+    [SerializeField] private Transform[] bodyParts;         // "Body", and the siren lights of the police car; never the wheels
 
     [Header("Degrees of lean for each m/s² of acceleration")]
     [SerializeField] private float sideLean = 0.12f;
@@ -19,6 +19,7 @@ public class CarBodyMotion : MonoBehaviour
 
     private CarController car;
     private Rigidbody body;
+    private Vector3[] restPositions;
     private float lastSpeed;
     private float wantedSideLean;
     private float wantedForwardLean;
@@ -29,6 +30,12 @@ public class CarBodyMotion : MonoBehaviour
     {
         car = GetComponent<CarController>();
         body = GetComponent<Rigidbody>();
+
+        restPositions = new Vector3[bodyParts.Length];
+        for (int i = 0; i < bodyParts.Length; i++)
+        {
+            restPositions[i] = bodyParts[i].localPosition;
+        }
     }
 
     private void FixedUpdate()
@@ -47,6 +54,13 @@ public class CarBodyMotion : MonoBehaviour
     {
         sideAngle = Mathf.Lerp(sideAngle, wantedSideLean, response * Time.deltaTime);
         forwardAngle = Mathf.Lerp(forwardAngle, wantedForwardLean, response * Time.deltaTime);
-        bodyModel.localRotation = Quaternion.Euler(forwardAngle, 0f, sideAngle);
+
+        // All parts turn around the middle of the car, so they stay together.
+        Quaternion lean = Quaternion.Euler(forwardAngle, 0f, sideAngle);
+        for (int i = 0; i < bodyParts.Length; i++)
+        {
+            bodyParts[i].localPosition = lean * restPositions[i];
+            bodyParts[i].localRotation = lean;
+        }
     }
 }

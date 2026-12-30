@@ -24,6 +24,7 @@ public class PlayerCarInput : MonoBehaviour
         steerAction.action.Disable();
         nitroAction.action.Disable();
         car.SetInput(0f, 0f);
+        car.Nitro.Stop();
     }
 
     private void Update()
@@ -32,10 +33,14 @@ public class PlayerCarInput : MonoBehaviour
         float steer = steerAction.action.ReadValue<float>();
         car.SetInput(throttle, steer);
 
-        // One press starts the nitro. It then runs until it is empty.
-        if (nitroAction.action.WasPressedThisFrame())
+        // Releasing the key saves the rest of the charge.
+        if (nitroAction.action.IsPressed())
         {
             car.Nitro.Use();
+        }
+        else if (car.Nitro.IsActive)
+        {
+            car.Nitro.Stop();
         }
     }
 }

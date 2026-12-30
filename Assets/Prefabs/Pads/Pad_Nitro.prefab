@@ -67,6 +67,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d7b41d12feaede46acbcb4ee9d78fcf6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2102144697060262353}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d7b41d12feaede46acbcb4ee9d78fcf6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6920258026790336256}
   m_SourcePrefab: {fileID: 100100000, guid: d7b41d12feaede46acbcb4ee9d78fcf6, type: 3}
 --- !u!1 &4573822911797078056 stripped
 GameObject:
@@ -94,3 +97,16 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.8, y: 1.2, z: 9.8}
   m_Center: {x: 0, y: 0.6, z: 0}
+--- !u!114 &6920258026790336256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4573822911797078056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b74fecffa60a0dd4fb781f567894815a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NitroPad
+  seconds: 2
