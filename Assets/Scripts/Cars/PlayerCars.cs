@@ -12,17 +12,29 @@ public class PlayerCars : MonoBehaviour
     [SerializeField, Range(1, 2)] private int playerNumber = 1;
     [SerializeField] private CinemachineCamera followCamera;
 
-    private int changedTo = -1;     // -1: the player drives the chosen car
+    private int current = -1;       // the number of the car that is switched on; -1 until somebody asks
 
-    public CarController Current => cars[changedTo >= 0 ? changedTo : ChosenCar];
+    public CarController Current
+    {
+        get
+        {
+            // Another script can ask before Awake. From then on the number stays, also while the next scene loads.
+            if (current < 0)
+            {
+                current = ChosenCar;
+            }
+            return cars[current];
+        }
+    }
+
     public int ChosenCar => GameChoice.MadeInMenu ? GameChoice.Cars[playerNumber - 1] : chosenCar;
 
     private void Awake()
     {
-        changedTo = -1;
+        current = ChosenCar;
         for (int i = 0; i < cars.Length; i++)
         {
-            cars[i].gameObject.SetActive(i == ChosenCar);
+            cars[i].gameObject.SetActive(i == current);
         }
 
         FollowCar();
@@ -41,7 +53,7 @@ public class PlayerCars : MonoBehaviour
         newCar.gameObject.SetActive(true);
         newCar.TakeOver(oldCar);
         oldCar.gameObject.SetActive(false);
-        changedTo = number;
+        current = number;
         FollowCar();
     }
 

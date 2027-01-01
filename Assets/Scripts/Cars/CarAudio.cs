@@ -144,7 +144,7 @@ public class CarAudio : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.contactCount == 0 || Time.time < nextImpactTime)
+        if (collision.contactCount == 0 || Time.time < nextImpactTime || car.FalseStop)
         {
             return;
         }

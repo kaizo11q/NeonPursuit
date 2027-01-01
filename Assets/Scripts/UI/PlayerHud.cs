@@ -43,7 +43,7 @@ public class PlayerHud : MonoBehaviour
         }
 
         placeText.text = race.GetPlace(progress) == 1 ? "1ST" : "2ND";
-        timeText.text = FormatTime(race.RaceTime);
+        timeText.text = FormatTime(progress.Finished ? progress.FinishTime : race.RaceTime);
 
         messageTimeLeft -= Time.deltaTime;
         if (messageTimeLeft <= 0f)
@@ -52,7 +52,7 @@ public class PlayerHud : MonoBehaviour
         }
 
         // Show the penalty for its whole duration, even after the tile is out of view.
-        if (race.Winner != null) hazardText.text = "";
+        if (race.Over || progress.Finished) hazardText.text = "";
         else if (car.Burning) hazardText.text = "<color=#FF654E>BURN</color>";
         else if (car.Stuck) hazardText.text = "<color=#DA83FF>STICKY</color>";
         else if (car.OnIce) hazardText.text = "<color=#73EBFF>ICE</color>";

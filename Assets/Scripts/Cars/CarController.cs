@@ -2,7 +2,8 @@ using UnityEngine;
 
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
-// PlayerCarInput calls SetInput and SetHandbrake with the player's keys. Unity calls FixedUpdate before every physics step.
+// PlayerCarInput calls SetInput and SetHandbrake with the player's keys. Unity calls FixedUpdate before every physics step
+// and OnCollisionEnter or OnCollisionStay after it, when the car touches something.
 // CarRespawn calls Teleport. PlayerCars calls TakeOver. BoostPad calls StartPadBoost. HazardPad calls HitPad. PlayerCarInput calls Jump.
 public class CarController : MonoBehaviour
 {
@@ -33,7 +34,14 @@ public class CarController : MonoBehaviour
     [SerializeField] private float handbrakeTurn = 1.7f;    // the car turns this many times faster
     [SerializeField] private float gripReturnTime = 0.7f;   // seconds until the tyres hold again after the key
 
+    [Header("After a hit")]
+    [SerializeField] private float maxBounceSpeed = 12f;    // m/s upwards
+
     private Rigidbody body;
+    private BoxCollider box;
+    private int solid;                                      // the layers that can stop a car
+    private Vector3 velocityBefore;                         // the movement of the car just before a hit
+    private Vector3 spinBefore;
     private CarWheel[] wheels;
     private float throttleInput;
     private float steerInput;
@@ -64,6 +72,9 @@ public class CarController : MonoBehaviour
     public float MaxSpeed => maxSpeed * SpeedFactor;
     public bool PadActive => padTimeLeft > 0f;
 
+    // True in a physics step where the edge between two pieces of a wall stopped the car by mistake. It makes no crash sound.
+    public bool FalseStop { get; private set; }
+
     // During a jump and for a moment after the landing, the tyres do not pull the car to the road.
     public bool LeavingRoad => jumpTimeLeft > 0f;
 
@@ -86,6 +97,8 @@ public class CarController : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        box = GetComponent<BoxCollider>();
+        solid = LayerMask.GetMask("Road", "Obstacle", "Car");
         wheels = GetComponentsInChildren<CarWheel>();
         Nitro = GetComponent<CarNitro>();
         SpeedFactor = 1f;
@@ -168,7 +181,7 @@ public class CarController : MonoBehaviour
         }
         else if (effect == HazardPad.Kind.Ice)
         {
-            iceLeft = 1.3f;
+            iceLeft = 2.2f;
         }
     }
 
@@ -189,6 +202,10 @@ public class CarController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        velocityBefore = body.linearVelocity;
+        spinBefore = body.angularVelocity;
+        FalseStop = false;
+
         ForwardSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
         // Check all four springs before deciding which forces to apply this step.
         Grounded = false;
@@ -298,7 +315,68 @@ public class CarController : MonoBehaviour
     private void ApplySideGrip()
     {
         float sideSpeed = Vector3.Dot(body.linearVelocity, transform.right);
-        float currentGrip = Mathf.Lerp(OnIce ? grip * 0.25f : grip, handbrakeGrip, looseTyres);
+        float currentGrip = Mathf.Lerp(OnIce ? grip * 0.08f : grip, handbrakeGrip, looseTyres);
         body.AddForce(-transform.right * (sideSpeed * currentGrip * Time.fixedDeltaTime), ForceMode.VelocityChange);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        KeepSliding(collision);
+        LimitBounce();
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        KeepSliding(collision);
+        LimitBounce();
+    }
+
+    // When a car falls into a gap and its nose hits the edge of the road, the edge works like a steep ramp.
+    // This limit is higher than any jump over our ramps, but a crash cannot throw the car into the sky.
+    private void LimitBounce()
+    {
+        Vector3 velocity = body.linearVelocity;
+        float limit = Mathf.Max(maxBounceSpeed, velocityBefore.y);
+        if (velocity.y > limit)
+        {
+            velocity.y = limit;
+            body.linearVelocity = velocity;
+        }
+    }
+
+    // A wall is made of many pieces. At the edge between two of them, Unity sometimes stops a car that only slides along.
+    // So after a big loss of speed we look at what is really in front of the car, and give the speed back if it was a mistake.
+    private void KeepSliding(Collision collision)
+    {
+        float lostSpeed = velocityBefore.magnitude - body.linearVelocity.magnitude;
+        if (collision.rigidbody != null || lostSpeed < 5f)
+        {
+            return;     // another car, or an ordinary scrape
+        }
+
+        // Three rays (left, middle, right) look along the movement, up to one metre in front of the car.
+        // If one of them meets something, the car can only go on along it.
+        // Nothing is left of the speed when a wall stands straight across the road.
+        Vector3 slide = velocityBefore;
+        float distance = box.size.z * 0.5f + 1f;
+        for (int side = -1; side <= 1; side++)
+        {
+            Vector3 start = box.center;
+            start.x += side * (box.size.x * 0.5f - 0.15f);
+            start.y -= box.size.y * 0.5f - 0.1f;        // low enough to see a low block
+            if (Physics.Raycast(transform.TransformPoint(start), velocityBefore, out RaycastHit hit, distance, solid, QueryTriggerInteraction.Ignore))
+            {
+                distance = hit.distance;                // from now on only something closer counts
+                slide = Vector3.ProjectOnPlane(velocityBefore, hit.normal);
+            }
+        }
+
+        // A real hit at an angle also takes some speed. Only a much bigger loss is a mistake.
+        if (body.linearVelocity.magnitude < slide.magnitude * 0.75f)
+        {
+            body.linearVelocity = slide;
+            body.angularVelocity = spinBefore;
+            FalseStop = true;
+        }
     }
 }

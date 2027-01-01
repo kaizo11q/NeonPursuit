@@ -20,7 +20,7 @@ public class PauseMenu : MonoBehaviour
     {
         // Update still runs while the time stands still, so Esc can also close the screen.
         bool pressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-        bool raceIsOver = race != null && race.Winner != null;
+        bool raceIsOver = race != null && race.Over;
         if (pressed && !raceIsOver)
         {
             SetPaused(!panel.activeSelf);

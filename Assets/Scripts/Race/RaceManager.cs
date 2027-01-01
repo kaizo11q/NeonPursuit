@@ -20,6 +20,10 @@ public class RaceManager : MonoBehaviour
     public float RaceTime { get; private set; }
     public bool Started => CountdownLeft <= 0f;
     public PlayerProgress Winner { get; private set; }
+
+    // Nobody drives any more. Against the computer that is the first finish, with two players the second one.
+    public bool Over { get; private set; }
+
     public PlayerProgress[] Players => players;
     public bool VersusComputer => GameChoice.MadeInMenu ? GameChoice.VersusComputer : versusComputer;
 
@@ -28,6 +32,7 @@ public class RaceManager : MonoBehaviour
         CountdownLeft = countdownSeconds;
         RaceTime = 0f;
         Winner = null;
+        Over = false;
         SetDriving(false);
     }
 
@@ -43,7 +48,7 @@ public class RaceManager : MonoBehaviour
             return;
         }
 
-        if (Winner != null)
+        if (Over)
         {
             return;
         }
@@ -54,13 +59,28 @@ public class RaceManager : MonoBehaviour
     // PlayerProgress calls this inside the finish trigger, before the next frame.
     public void FinishRace(PlayerProgress player)
     {
-        if (!Started || Winner != null)
+        if (!Started || Over)
         {
             return;
         }
 
-        Winner = player;
-        SetDriving(false);
+        if (Winner == null)
+        {
+            Winner = player;
+        }
+
+        if (VersusComputer)
+        {
+            Over = true;
+            SetDriving(false);
+            return;
+        }
+
+        // Only this player stops. The other one drives on to the finish line,
+        // and the two cars do not touch any more, because one of them now stands on the road.
+        inputs[player == players[0] ? 0 : 1].enabled = false;
+        Physics.IgnoreCollision(players[0].CarBody, players[1].CarBody);
+        Over = players[0].Finished && players[1].Finished;
     }
 
     // 1 for the car in front, 2 for the other one.
