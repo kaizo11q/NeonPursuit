@@ -39,6 +39,16 @@ public class CarNitro : MonoBehaviour
         GetComponent<CarAudio>().PlayCharge(seconds);
     }
 
+    // A burn pad can drain charge even when the player is saving it.
+    public void Drain(float seconds)
+    {
+        secondsLeft = Mathf.Max(0f, secondsLeft - seconds);
+        if (secondsLeft == 0f)
+        {
+            Stop();
+        }
+    }
+
     // Only on the road. In the air the key does nothing and the charge is saved.
     public void Use()
     {
@@ -70,11 +80,6 @@ public class CarNitro : MonoBehaviour
             return;
         }
 
-        secondsLeft -= Time.fixedDeltaTime;
-        if (secondsLeft <= 0f)
-        {
-            secondsLeft = 0f;
-            Stop();
-        }
+        Drain(Time.fixedDeltaTime);
     }
 }

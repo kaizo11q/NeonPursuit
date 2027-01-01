@@ -12,6 +12,7 @@ public class PlayerHud : MonoBehaviour
     [SerializeField] private Text placeText;
     [SerializeField] private Text timeText;
     [SerializeField] private Text messageText;
+    [SerializeField] private Text hazardText;
     [SerializeField] private Text speedText;
     [SerializeField] private RectTransform needle;
     [SerializeField] private float dialMax = 220f;          // the last number on the dial, in km/h
@@ -73,6 +74,13 @@ public class PlayerHud : MonoBehaviour
         }
 
         nitroBar.value = car.Nitro.Charge;
+
+        // Show the penalty for its whole duration, even after the tile is out of view.
+        if (race.Winner != null) hazardText.text = "";
+        else if (car.Burning) hazardText.text = "<color=#FF654E>BURN</color>";
+        else if (car.Stuck) hazardText.text = "<color=#DA83FF>STICKY</color>";
+        else if (car.OnIce) hazardText.text = "<color=#73EBFF>ICE</color>";
+        else hazardText.text = "";
     }
 
     // 83.25 seconds become 1:23.2. ResultScreen uses it too.

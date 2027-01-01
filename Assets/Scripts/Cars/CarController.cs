@@ -3,7 +3,7 @@ using UnityEngine;
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
 // PlayerCarInput calls SetInput with the player's keys. Unity calls FixedUpdate before every physics step.
-// CarRespawn calls Teleport. BoostPad calls StartPadBoost. PlayerCarInput calls Jump.
+// CarRespawn calls Teleport. BoostPad calls StartPadBoost. HazardPad calls HitPad. PlayerCarInput calls Jump.
 public class CarController : MonoBehaviour
 {
     [Header("Speed in metres per second (10 m/s = 36 km/h)")]
@@ -33,6 +33,9 @@ public class CarController : MonoBehaviour
     private float steerInput;
     private float padTimeLeft;
     private float jumpTimeLeft;
+    private float burnLeft;                                 // seconds until the effect of a hazard pad ends
+    private float stickyLeft;
+    private float iceLeft;
 
     // CarWheel reads these two to spin and turn the wheel models.
     public float ForwardSpeed { get; private set; }
@@ -40,6 +43,11 @@ public class CarController : MonoBehaviour
 
     // True while at least one wheel touches the road. In the air the keys do nothing. CarNitro reads it too.
     public bool Grounded { get; private set; }
+
+    // PlayerHud shows these three.
+    public bool Burning => burnLeft > 0f;
+    public bool Stuck => stickyLeft > 0f;
+    public bool OnIce => iceLeft > 0f;
 
     // CarAudio reads these three.
     public float MaxSpeed => maxSpeed;
@@ -81,6 +89,9 @@ public class CarController : MonoBehaviour
         Steer = 0f;
         padTimeLeft = 0f;
         jumpTimeLeft = 0f;
+        burnLeft = 0f;
+        stickyLeft = 0f;
+        iceLeft = 0f;
         Nitro.Stop();
     }
 
@@ -88,6 +99,28 @@ public class CarController : MonoBehaviour
     public void StartPadBoost(float duration)
     {
         padTimeLeft = duration;
+    }
+
+    // HazardPad calls this. Each effect ends by itself after its time.
+    // A car can touch two neighbouring burn pads at once, so the nitro is drained only by the first one.
+    public void HitPad(HazardPad.Kind effect)
+    {
+        if (effect == HazardPad.Kind.Burn)
+        {
+            if (!Burning)
+            {
+                Nitro.Drain(1f);
+            }
+            burnLeft = 0.75f;
+        }
+        else if (effect == HazardPad.Kind.Sticky)
+        {
+            stickyLeft = 1.6f;
+        }
+        else if (effect == HazardPad.Kind.Ice)
+        {
+            iceLeft = 1.3f;
+        }
     }
 
     // Throws the car up. It works only on the road, so nobody can jump again in the air or at the moment of landing.
@@ -131,6 +164,10 @@ public class CarController : MonoBehaviour
             ApplySideGrip();
         }
 
+        if (Burning) burnLeft -= Time.fixedDeltaTime;
+        if (Stuck) stickyLeft -= Time.fixedDeltaTime;
+        if (OnIce) iceLeft -= Time.fixedDeltaTime;
+
         if (padTimeLeft > 0f)
         {
             padTimeLeft -= Time.fixedDeltaTime;
@@ -151,6 +188,10 @@ public class CarController : MonoBehaviour
             topSpeed = nitroSpeed;
         }
 
+        // Limit the target speed without changing this car's saved settings.
+        if (Burning) topSpeed *= 0.78f;
+        if (Stuck) topSpeed *= 0.55f;
+
         // Both boosts push forward, but the brake still works.
         bool pushing = Nitro.IsActive || boost;
         float rate = pushing ? nitroAcceleration : acceleration;
@@ -160,6 +201,10 @@ public class CarController : MonoBehaviour
         if (throttle * ForwardSpeed < 0f)
         {
             rate = braking;     // the key points against the movement
+        }
+        else if ((Burning || Stuck) && ForwardSpeed > topSpeed)
+        {
+            rate = braking;     // the pad slows the car down quickly
         }
         else if (throttle == 0f || ForwardSpeed > topSpeed)
         {
@@ -191,6 +236,7 @@ public class CarController : MonoBehaviour
     private void ApplySideGrip()
     {
         float sideSpeed = Vector3.Dot(body.linearVelocity, transform.right);
-        body.AddForce(-transform.right * (sideSpeed * grip * Time.fixedDeltaTime), ForceMode.VelocityChange);
+        float currentGrip = OnIce ? grip * 0.25f : grip;
+        body.AddForce(-transform.right * (sideSpeed * currentGrip * Time.fixedDeltaTime), ForceMode.VelocityChange);
     }
 }

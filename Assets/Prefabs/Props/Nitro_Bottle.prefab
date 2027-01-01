@@ -106,7 +106,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupCrate
   nitroSeconds: 4
-  comesBackAfter: 5
+  comesBackAfter: 2
   rotateSpeed: 90
   bobHeight: 0.2
   bobSpeed: 2

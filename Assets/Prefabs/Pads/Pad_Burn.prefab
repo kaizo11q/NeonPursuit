@@ -67,6 +67,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 15636d47025d4c3bab5a994d706d872b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5609420126015012715}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 15636d47025d4c3bab5a994d706d872b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1572474260801177335}
   m_SourcePrefab: {fileID: 100100000, guid: 15636d47025d4c3bab5a994d706d872b, type: 3}
 --- !u!1 &780950844198948177 stripped
 GameObject:
@@ -94,3 +97,16 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.8, y: 1.2, z: 9.8}
   m_Center: {x: 0, y: 0.6, z: 0}
+--- !u!114 &1572474260801177335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 780950844198948177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8e3662ff0955a29a43377f976a0eef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardPad
+  effect: 0
