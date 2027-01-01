@@ -87,7 +87,7 @@ public class CarAudio : MonoBehaviour
 
         // The wind grows with the square of the speed.
         float air = Mathf.Min(share, 1.2f);
-        wind.volume = 0.34f * air * air;
+        wind.volume = 0.18f * air * air;
         wind.pitch = 0.8f + 0.35f * air;
     }
 

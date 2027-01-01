@@ -10,10 +10,11 @@ public class PlayerProgress : MonoBehaviour
     [SerializeField] private AudioSource sound;
     [SerializeField] private AudioClip checkpointSound;
 
+    private RaceManager race;
     private int checkpointCount;
     private int lastCheckpoint;
 
-    // PlayerHud shows the lap. RaceManager uses all four to find the place and the winner.
+    // The HUD shows the lap. RacePath uses the last checkpoint to find the right road.
     public int Lap { get; private set; }
     public int CheckpointsPassed => lastCheckpoint;
     public bool AllCheckpointsPassed => lastCheckpoint == checkpointCount;
@@ -21,6 +22,11 @@ public class PlayerProgress : MonoBehaviour
 
     private void Start()
     {
+        race = GetComponentInParent<RaceManager>();
+
+        // The checkpoint and respawn sounds must travel with the selected car.
+        sound.transform.SetParent(cars.Current.transform, false);
+        sound.transform.localPosition = Vector3.zero;
         checkpointCount = FindObjectsByType<Checkpoint>(FindObjectsInactive.Exclude).Length;
         lastCheckpoint = 0;
         Lap = 1;
@@ -29,7 +35,7 @@ public class PlayerProgress : MonoBehaviour
     public void ReachCheckpoint(Checkpoint checkpoint)
     {
         // Only the next checkpoint counts, so nobody can skip a part of the road or drive it backwards.
-        if (checkpoint.Number != lastCheckpoint + 1)
+        if (race.Winner != null || checkpoint.Number != lastCheckpoint + 1)
         {
             return;
         }
@@ -46,13 +52,21 @@ public class PlayerProgress : MonoBehaviour
     public void ReachFinish(bool sendToStart)
     {
         // The lap counts only after every checkpoint.
-        if (lastCheckpoint < checkpointCount)
+        if (!race.Started || race.Winner != null || !AllCheckpointsPassed)
         {
             return;
         }
 
-        Lap++;
-        lastCheckpoint = 0;
+        // Keep the final lap on the results screen, even in a very close finish.
+        if (Lap == race.LapsToWin)
+        {
+            race.FinishRace(this);
+        }
+        else
+        {
+            Lap++;
+            lastCheckpoint = 0;
+        }
 
         if (sendToStart)
         {

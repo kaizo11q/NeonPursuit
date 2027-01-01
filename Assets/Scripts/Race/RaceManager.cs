@@ -49,46 +49,40 @@ public class RaceManager : MonoBehaviour
         }
 
         RaceTime += Time.deltaTime;
+    }
 
-        // Lap 4 begins when three laps are finished.
-        foreach (PlayerProgress player in players)
+    // PlayerProgress calls this inside the finish trigger, before the next frame.
+    public void FinishRace(PlayerProgress player)
+    {
+        if (!Started || Winner != null)
         {
-            if (player.Lap > lapsToWin)
-            {
-                Winner = player;
-                SetDriving(false);
-                return;
-            }
+            return;
         }
+
+        Winner = player;
+        SetDriving(false);
     }
 
     // 1 for the car in front, 2 for the other one.
     public int GetPlace(PlayerProgress player)
     {
+        if (Winner != null)
+        {
+            return player == Winner ? 1 : 2;
+        }
+
         PlayerProgress other = player == players[0] ? players[1] : players[0];
-        float difference = Distance(player) - Distance(other);
+        if (player.Lap != other.Lap)
+        {
+            return player.Lap > other.Lap ? 1 : 2;
+        }
+
+        float difference = path.Progress(player) - path.Progress(other);
         if (difference == 0f)
         {
             return player == players[0] ? 1 : 2;
         }
         return difference > 0f ? 1 : 2;
-    }
-
-    // How far a player is in the whole race, counted in points of the path.
-    private int Distance(PlayerProgress player)
-    {
-        int point = path.ClosestPoint(player.CarPosition);
-
-        // Next to the finish line the closest point can belong to the lap before or after.
-        if (player.CheckpointsPassed == 0 && point > path.Count / 2)
-        {
-            point = 0;
-        }
-        if (player.AllCheckpointsPassed && point < path.Count / 2)
-        {
-            point = path.Count;
-        }
-        return player.Lap * path.Count + point;
     }
 
     // Before the start and after the finish nobody drives. The cars then roll to a stop.

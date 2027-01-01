@@ -26,7 +26,6 @@ public class CarController : MonoBehaviour
     [SerializeField] private float speedForFullSteering = 10f; // m/s needed for full steering
     [SerializeField] private float steerResponse = 5f;      // how quickly the wheels follow the keys
     [SerializeField] private float grip = 12f;              // how quickly a sideways slide stops
-    [SerializeField, Range(0f, 1f)] private float airSteering = 0.2f; // fraction of steering available in the air
 
     private Rigidbody body;
     private CarWheel[] wheels;
@@ -34,11 +33,13 @@ public class CarController : MonoBehaviour
     private float steerInput;
     private float padTimeLeft;
     private float jumpTimeLeft;
-    private bool grounded;                                  // at least one wheel touches the road
 
     // CarWheel reads these two to spin and turn the wheel models.
     public float ForwardSpeed { get; private set; }
     public float Steer { get; private set; }
+
+    // True while at least one wheel touches the road. In the air the keys do nothing. CarNitro reads it too.
+    public bool Grounded { get; private set; }
 
     // CarAudio reads these three.
     public float MaxSpeed => maxSpeed;
@@ -92,7 +93,7 @@ public class CarController : MonoBehaviour
     // Throws the car up. It works only on the road, so nobody can jump again in the air or at the moment of landing.
     public void Jump(float upSpeed)
     {
-        if (!grounded || LeavingRoad)
+        if (!Grounded || LeavingRoad)
         {
             return;
         }
@@ -107,23 +108,24 @@ public class CarController : MonoBehaviour
     private void FixedUpdate()
     {
         ForwardSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
-        Steer = Mathf.MoveTowards(Steer, steerInput, steerResponse * Time.fixedDeltaTime);
-
         // Check all four springs before deciding which forces to apply this step.
-        grounded = false;
+        Grounded = false;
         foreach (CarWheel wheel in wheels)
         {
             wheel.ApplySuspension();
             if (wheel.IsGrounded)
             {
-                grounded = true;
+                Grounded = true;
             }
         }
 
+        // In the air the front wheels go back to straight, so a held key cannot turn the car at the moment of landing.
+        float wantedSteer = Grounded ? steerInput : 0f;
+        Steer = Mathf.MoveTowards(Steer, wantedSteer, steerResponse * Time.fixedDeltaTime);
         Turn();
 
         // Only the tyres can accelerate, brake or resist a sideways slide.
-        if (grounded)
+        if (Grounded)
         {
             ChangeSpeed();
             ApplySideGrip();
@@ -134,7 +136,7 @@ public class CarController : MonoBehaviour
             padTimeLeft -= Time.fixedDeltaTime;
         }
         // The timer waits while the car is in the air, so the tyres also do not pull it down hard when it lands.
-        if (jumpTimeLeft > 0f && grounded)
+        if (jumpTimeLeft > 0f && Grounded)
         {
             jumpTimeLeft -= Time.fixedDeltaTime;
         }
@@ -175,10 +177,10 @@ public class CarController : MonoBehaviour
         float degreesPerSecond = Mathf.Lerp(turnSpeed, turnSpeedAtMax, speedShare);
         degreesPerSecond *= Steer * Mathf.Clamp(ForwardSpeed / speedForFullSteering, -1f, 1f);
 
-        // Allow small corrections in the air. Releasing the key still stops the turn.
-        if (!grounded)
+        // Tyres steer only on the road. In the air the car keeps its direction, whatever the player presses.
+        if (!Grounded)
         {
-            degreesPerSecond *= airSteering;
+            degreesPerSecond = 0f;
         }
 
         float wantedTurn = degreesPerSecond * Mathf.Deg2Rad;

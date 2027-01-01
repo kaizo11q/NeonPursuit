@@ -45,7 +45,7 @@ public class ComputerDriver : MonoBehaviour
     {
         // Aim at a point in front of the car. The faster the car, the further away the point.
         float lookAhead = Mathf.Clamp(car.ForwardSpeed * lookAheadTime, 8f, 24f);
-        int next = path.ClosestPoint(car.transform.position) + Mathf.CeilToInt(lookAhead / PointDistance);
+        int next = Mathf.RoundToInt(path.Progress(progress)) + Mathf.CeilToInt(lookAhead / PointDistance);
         Vector3 target = car.transform.InverseTransformPoint(path.GetPoint(next));
         float angle = Mathf.Atan2(target.x, target.z) * Mathf.Rad2Deg;
 

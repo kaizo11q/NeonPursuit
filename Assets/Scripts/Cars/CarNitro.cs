@@ -12,6 +12,7 @@ public class CarNitro : MonoBehaviour
     [SerializeField] private ParticleSystem chargeEffect;   // one burst for every crate
     [SerializeField] private GameObject flames;             // flames and a light behind the car
 
+    private CarController car;
     private float secondsLeft;
 
     // CarController drives faster while this is true.
@@ -19,6 +20,11 @@ public class CarNitro : MonoBehaviour
 
     // From 0 (empty) to 1 (full). PlayerHud shows it as a bar.
     public float Charge => secondsLeft / fullSeconds;
+
+    private void Awake()
+    {
+        car = GetComponent<CarController>();
+    }
 
     private void Start()
     {
@@ -33,9 +39,10 @@ public class CarNitro : MonoBehaviour
         GetComponent<CarAudio>().PlayCharge(seconds);
     }
 
+    // Only on the road. In the air the key does nothing and the charge is saved.
     public void Use()
     {
-        if (!IsActive && secondsLeft > 0f)
+        if (!IsActive && secondsLeft > 0f && car.Grounded)
         {
             IsActive = true;
             flames.SetActive(true);
@@ -53,6 +60,13 @@ public class CarNitro : MonoBehaviour
     {
         if (!IsActive)
         {
+            return;
+        }
+
+        // The wheels left the road: the rest of the charge stays for after the landing.
+        if (!car.Grounded)
+        {
+            Stop();
             return;
         }
 
