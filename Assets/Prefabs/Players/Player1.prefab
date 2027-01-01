@@ -638,10 +638,6 @@ MonoBehaviour:
   timeText: {fileID: 1671857500089248347}
   messageText: {fileID: 3338148217717238915}
   hazardText: {fileID: 2567311345056778013}
-  speedText: {fileID: 5211971655821843223}
-  needle: {fileID: 4096775446457239479}
-  dialMax: 220
-  nitroBar: {fileID: 2409209395003963403}
   messageSeconds: 1.5
   sound: {fileID: 5214786399082399435}
   lapSound: {fileID: 8300000, guid: 7082139c7e8fa9b45b7053b09b0f5ac8, type: 3}
@@ -1387,6 +1383,7 @@ GameObject:
   - component: {fileID: 2004178184914325350}
   - component: {fileID: 5938240259485209887}
   - component: {fileID: 5829965361683946271}
+  - component: {fileID: 7752336318435789768}
   m_Layer: 5
   m_Name: Speed Dial
   m_TagString: Untagged
@@ -1452,6 +1449,23 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
+--- !u!114 &7752336318435789768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7993571823721287799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db8b9cb4277a9a64f9e1def9d23a5787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedDial
+  cars: {fileID: 4957474228302676461}
+  speedText: {fileID: 5211971655821843223}
+  needle: {fileID: 4096775446457239479}
+  dialMax: 220
+  nitroBar: {fileID: 2409209395003963403}
 --- !u!1 &8072878623964234363
 GameObject:
   m_ObjectHideFlags: 0

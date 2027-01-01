@@ -112,7 +112,7 @@
                 {
                     "name": "",
                     "id": "b1c7a4d2-0e39-4f6a-8a57-5d2c9e6f1b04",
-                    "path": "<Keyboard>/x",
+                    "path": "<Keyboard>/leftShift",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -244,7 +244,7 @@
                 {
                     "name": "",
                     "id": "7596e25f-44a6-4de4-99a7-5098cd30c112",
-                    "path": "<Keyboard>/enter",
+                    "path": "<Keyboard>/rightShift",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

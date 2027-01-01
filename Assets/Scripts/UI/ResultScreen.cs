@@ -12,7 +12,7 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private Text title;
     [SerializeField] private Text details;
     [SerializeField] private GameObject firstButton;
-    [SerializeField] private float buttonDelay = 1.5f;      // Enter is also a driving key, so do not react at once
+    [SerializeField] private float buttonDelay = 1.5f;      // the players still hold the driving keys, so do not react at once
 
     [Header("Colours and sounds")]
     [SerializeField] private Color winColor = Color.cyan;

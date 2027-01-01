@@ -43,7 +43,7 @@ public class MainMenu : MonoBehaviour
 
         if (carPanel.activeSelf)
         {
-            // A button stays selected after a mouse click, and the Enter of Player 2 would press it again.
+            // A button stays selected after a mouse click, and the arrow keys of Player 2 would move from it.
             EventSystem.current.SetSelectedGameObject(null);
 
             if (selectors[0].Ready && selectors[1].Ready)

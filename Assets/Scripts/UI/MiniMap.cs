@@ -20,6 +20,14 @@ public class MiniMap : MonoBehaviour
     {
         map = GetComponent<RectTransform>();
         RaceManager race = GetComponentInParent<RaceManager>();
+        rivalArrow.gameObject.SetActive(race != null);
+
+        // The chase city has no race and no rival.
+        if (race == null)
+        {
+            return;
+        }
+
         foreach (PlayerProgress player in race.Players)
         {
             PlayerCars team = player.GetComponent<PlayerCars>();
@@ -33,6 +41,11 @@ public class MiniMap : MonoBehaviour
     private void LateUpdate()
     {
         PlaceArrow(arrow, cars.Current.transform);
+        if (rival == null)
+        {
+            return;
+        }
+
         PlaceArrow(rivalArrow, rival.Current.transform);
 
         // When the cars are close, move only the rival icon enough to see both tips.

@@ -20,6 +20,8 @@ public class CarWheel : MonoBehaviour
     private float spinAngle;
 
     public bool IsGrounded { get; private set; }
+    // How far the wheel model is above its normal place in the car. CarBodyMotion reads it.
+    public float ModelHeight { get; private set; }
     // The skid marks use the same contact point and normal as the suspension.
     public RaycastHit GroundHit { get; private set; }
 
@@ -38,12 +40,12 @@ public class CarWheel : MonoBehaviour
 
     public void ApplySuspension()
     {
-        // A ray goes down from the top of the spring. The closer the road, the more the spring is pressed.
+        // The closer the road, the more the spring is pressed.
         Vector3 up = body.transform.up;
         Vector3 springTop = body.transform.TransformPoint(restPosition + Vector3.up * travel);
         float fullLength = 2f * travel + radius;
 
-        IsGrounded = Physics.Raycast(springTop, -up, out RaycastHit hit, fullLength, groundLayers);
+        IsGrounded = FindRoad(out RaycastHit hit);
         GroundHit = hit;
         if (!IsGrounded)
         {
@@ -70,13 +72,21 @@ public class CarWheel : MonoBehaviour
         body.AddForceAtPosition(up * push, springTop);
     }
 
+    // A ray goes down from the top of the spring, as far as the wheel can reach.
+    private bool FindRoad(out RaycastHit hit)
+    {
+        Vector3 springTop = body.transform.TransformPoint(restPosition + Vector3.up * travel);
+        return Physics.Raycast(springTop, -body.transform.up, out hit, 2f * travel + radius, groundLayers);
+    }
+
     private void Update()
     {
         // Rolling: in one full turn a wheel covers its own circumference.
         spinAngle += car.ForwardSpeed / radius * Mathf.Rad2Deg * Time.deltaTime;
 
-        float height = Mathf.Min(compression - travel, travel);
-        transform.localPosition = restPosition + Vector3.up * height;
+        // The bottom of the tyre always stands on the road, also on a hard landing. In the air the wheel hangs down.
+        ModelHeight = FindRoad(out RaycastHit hit) ? travel + radius - hit.distance : -travel;
+        transform.localPosition = restPosition + Vector3.up * ModelHeight;
         transform.localRotation = Quaternion.Euler(spinAngle, car.Steer * steerAngle, 0f);
     }
 }

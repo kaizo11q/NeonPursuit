@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Shows the player's speed, lap, place, race time, new lap message and nitro bar.
+// Shows the player's lap, place, race time, the new lap message and the name of a hazard pad. SpeedDial shows the speed.
 // Sits on the HUD canvas inside Player1 and Player2. Unity calls Update every frame.
 public class PlayerHud : MonoBehaviour
 {
@@ -13,25 +13,17 @@ public class PlayerHud : MonoBehaviour
     [SerializeField] private Text timeText;
     [SerializeField] private Text messageText;
     [SerializeField] private Text hazardText;
-    [SerializeField] private Text speedText;
-    [SerializeField] private RectTransform needle;
-    [SerializeField] private float dialMax = 220f;          // the last number on the dial, in km/h
-    [SerializeField] private Slider nitroBar;
     [SerializeField] private float messageSeconds = 1.5f;
     [SerializeField] private AudioSource sound;
     [SerializeField] private AudioClip lapSound;
 
     private CarController car;
     private int shownLap;
-    private Rigidbody body;
-    private int shownSpeed;
     private float messageTimeLeft;
 
     private void Start()
     {
         car = cars.Current;
-        body = car.GetComponent<Rigidbody>();
-        shownSpeed = -1;
         shownLap = 1;
         messageTimeLeft = 0f;
         lapText.text = "LAP 1 / " + race.LapsToWin;
@@ -40,20 +32,6 @@ public class PlayerHud : MonoBehaviour
 
     private void Update()
     {
-        // Horizontal speed in km/h. Falling or jumping should not add to the reading.
-        Vector3 velocity = body.linearVelocity;
-        velocity.y = 0f;
-        int speed = Mathf.RoundToInt(velocity.magnitude * 3.6f);
-        if (speed != shownSpeed)
-        {
-            shownSpeed = speed;
-            speedText.text = speed.ToString();
-
-            // The dial runs clockwise from 0 to dialMax over 256 degrees.
-            float angle = Mathf.Lerp(128f, -128f, speed / dialMax);
-            needle.localRotation = Quaternion.Euler(0f, 0f, angle);
-        }
-
         // The race ends when the last lap is finished, so there is no lap 4 to show.
         if (progress.Lap != shownLap && progress.Lap <= race.LapsToWin)
         {
@@ -72,8 +50,6 @@ public class PlayerHud : MonoBehaviour
         {
             messageText.text = "";
         }
-
-        nitroBar.value = car.Nitro.Charge;
 
         // Show the penalty for its whole duration, even after the tile is out of view.
         if (race.Winner != null) hazardText.text = "";

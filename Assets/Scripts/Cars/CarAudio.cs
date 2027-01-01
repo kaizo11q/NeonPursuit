@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// On the car root. The six AudioSources are children in the Car Sounds prefab.
-// Unity calls LateUpdate after input, and OnCollisionEnter when the body hits something.
+// On the car root. The seven AudioSources are children in the Car Sounds prefab.
+// Unity calls LateUpdate after input, OnCollisionEnter when the body hits something and
+// OnCollisionStay in every physics step while it keeps touching.
 public class CarAudio : MonoBehaviour
 {
     [Header("Looping sounds")]
@@ -10,6 +11,7 @@ public class CarAudio : MonoBehaviour
     [SerializeField] private AudioSource tyres;
     [SerializeField] private AudioSource nitro;
     [SerializeField] private AudioSource wind;
+    [SerializeField] private AudioSource scrape;       // the body slides along a wall or a rail
     [SerializeField] private float enginePitch = 1f;   // each car has a different tone
 
     [Header("Short sounds")]
@@ -17,6 +19,8 @@ public class CarAudio : MonoBehaviour
     [SerializeField] private AudioClip pickup;
     [SerializeField] private AudioClip boostPad;
     [SerializeField] private AudioClip impact;
+    [SerializeField] private AudioClip lightImpact;
+    [SerializeField] private AudioClip alternateImpact;
     [SerializeField] private AudioClip jump;
 
     private CarController car;
@@ -26,6 +30,9 @@ public class CarAudio : MonoBehaviour
     private float engineLoudness;
     private bool wasOnBoost;
     private float nextImpactTime;
+    private bool useAlternateImpact;
+    private float scrapeSpeed;                         // how fast the body slides along the wall
+    private float lastScrapeTime;
 
     private void Awake()
     {
@@ -40,10 +47,14 @@ public class CarAudio : MonoBehaviour
         tyres.volume = 0f;
         nitro.volume = 0f;
         wind.volume = 0f;
+        scrape.volume = 0f;
+        scrapeSpeed = 0f;
+        lastScrapeTime = -1f;
         revs = 0.5f * enginePitch;
         engineLoudness = 0.44f;
         wasOnBoost = false;
         nextImpactTime = 0f;
+        useAlternateImpact = false;
     }
 
     private void LateUpdate()
@@ -51,6 +62,7 @@ public class CarAudio : MonoBehaviour
         float speed = Mathf.Abs(car.ForwardSpeed);
         UpdateEngine(speed);
         UpdateTyres(speed);
+        UpdateScrape();
 
         // A held key gives a continuous rush. A pad plays once, even across two lanes.
         float rush = car.Nitro.IsActive ? 0.32f : 0f;
@@ -108,6 +120,16 @@ public class CarAudio : MonoBehaviour
         tyres.volume = Mathf.MoveTowards(tyres.volume, volume, 2f * Time.deltaTime);
     }
 
+    private void UpdateScrape()
+    {
+        // A sliding body jumps a little, so a contact counts for a moment after it ends.
+        bool touching = Time.time - lastScrapeTime < 0.06f && scrapeSpeed > 2f;
+        float share = Mathf.Clamp01(scrapeSpeed / 45f);
+        float volume = touching ? 0.32f * share : 0f;
+        scrape.volume = Mathf.MoveTowards(scrape.volume, volume, 6f * Time.deltaTime);
+        scrape.pitch = Mathf.Lerp(0.8f, 1.2f, share);
+    }
+
     // CarNitro calls this on the car, because a collected bottle disappears.
     public void PlayCharge(float seconds)
     {
@@ -134,13 +156,46 @@ public class CarAudio : MonoBehaviour
             return;
         }
 
-        // Only the speed into the wall matters. Driving along it should stay quiet.
+        // Only the speed into the wall matters here. OnCollisionStay measures the sliding along it.
         float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal));
         if (speed > 3f)
         {
             float volume = Mathf.Lerp(0.20f, 0.72f, speed / 22f);
-            effects.PlayOneShot(impact, volume);
+            // A glancing hit below 36 km/h sounds lighter. Alternate the heavy hits.
+            AudioClip clip = impact;
+            if (speed < 10f && lightImpact != null)
+            {
+                clip = lightImpact;
+            }
+            else if (alternateImpact != null)
+            {
+                if (useAlternateImpact)
+                {
+                    clip = alternateImpact;
+                }
+                useAlternateImpact = !useAlternateImpact;
+            }
+            effects.PlayOneShot(clip, volume);
             nextImpactTime = Time.time + 0.20f;
         }
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        if (collision.contactCount == 0)
+        {
+            return;
+        }
+
+        // The road under the car does not scrape.
+        Vector3 normal = collision.GetContact(0).normal;
+        if (normal.y > 0.7f)
+        {
+            return;
+        }
+
+        Vector3 alongWall = Vector3.ProjectOnPlane(collision.relativeVelocity, normal);
+        scrapeSpeed = alongWall.magnitude;
+        lastScrapeTime = Time.time;
     }
 }

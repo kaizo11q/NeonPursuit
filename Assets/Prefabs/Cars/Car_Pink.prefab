@@ -239,7 +239,6 @@ MonoBehaviour:
   speedForFullSteering: 10
   steerResponse: 5
   grip: 15
-  airSteering: 0.2
 --- !u!114 &7618979222684955593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -274,6 +273,7 @@ MonoBehaviour:
   maxSideLean: 3
   maxForwardLean: 1.8
   response: 8
+  roomUnderBody: 0.04
 --- !u!114 &9051528507771841786
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -291,11 +291,14 @@ MonoBehaviour:
   tyres: {fileID: 5525297421730452126}
   nitro: {fileID: 7937064432448315651}
   wind: {fileID: 1456598511120465695}
+  scrape: {fileID: 4193934414205560721}
   enginePitch: 1.08
   effects: {fileID: 3948115207459137072}
   pickup: {fileID: 8300000, guid: 010168d3425710b4b8c352b98d2fa2f2, type: 3}
   boostPad: {fileID: 8300000, guid: 5c4c86038c2e29f48a7ef42bff5d7388, type: 3}
   impact: {fileID: 8300000, guid: 51b9885b93fa68343bd20cc633d20108, type: 3}
+  lightImpact: {fileID: 8300000, guid: 4e55b25c619f00c44ae7054a7cc7000d, type: 3}
+  alternateImpact: {fileID: 8300000, guid: e5ad8cca80b89074090a98f83c7f314b, type: 3}
   jump: {fileID: 8300000, guid: bae2c65c33174d34ebd67454b756c73f, type: 3}
 --- !u!1 &1886154465084509685 stripped
 GameObject:
@@ -627,6 +630,11 @@ Transform:
 --- !u!82 &3948115207459137072 stripped
 AudioSource:
   m_CorrespondingSourceObject: {fileID: 7792812443459499270, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
+  m_PrefabInstance: {fileID: 6552496106118239030}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &4193934414205560721 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 6979732098245260455, guid: 06c16f8158f47ef41bdcc1236fc5155e, type: 3}
   m_PrefabInstance: {fileID: 6552496106118239030}
   m_PrefabAsset: {fileID: 0}
 --- !u!82 &5525297421730452126 stripped
