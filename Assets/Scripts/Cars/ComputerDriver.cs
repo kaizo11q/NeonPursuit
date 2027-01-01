@@ -18,7 +18,13 @@ public class ComputerDriver : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float throttleInFront = 0.92f;  // waits a little for the player
     [SerializeField] private float stuckSeconds = 2.5f;
 
+    [Header("Jumping over the low blocks")]
+    [SerializeField] private LayerMask obstacleLayer;
+    [SerializeField] private float jumpTime = 0.4f;         // jumps this many seconds before the block
+    [SerializeField] private float jumpSpeed = 6f;          // the same as PlayerCarInput
+
     private const float PointDistance = 10f;                // metres between two points of the path
+    private const float CarFront = 2.5f;                    // metres from the middle of a car to its front
 
     private CarController car;
     private PlayerProgress progress;
@@ -65,6 +71,16 @@ public class ComputerDriver : MonoBehaviour
         else
         {
             car.Nitro.Stop();
+        }
+
+        // A low block in front of the car: jump, like a player with the jump key.
+        // The ray starts in the middle of the car, so it needs the length of the front as well.
+        Vector3 middle = car.transform.position + Vector3.up * 0.3f;
+        float distance = CarFront + car.ForwardSpeed * jumpTime;
+        bool seesObstacle = Physics.Raycast(middle, car.transform.forward, out RaycastHit hit, distance, obstacleLayer);
+        if (seesObstacle && hit.collider.CompareTag("LowBlock"))
+        {
+            car.Jump(jumpSpeed);
         }
 
         // A player who is stuck can drive back. The computer returns to its last checkpoint.

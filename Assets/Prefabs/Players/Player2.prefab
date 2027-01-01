@@ -150,6 +150,11 @@ MonoBehaviour:
   brakeAngle: 16
   throttleInFront: 0.92
   stuckSeconds: 2.5
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  jumpTime: 0.4
+  jumpSpeed: 6
 --- !u!114 &2222120985549715587 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8295859514300655163, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
