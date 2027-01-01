@@ -46,6 +46,8 @@ public class MiniMap : MonoBehaviour
     {
         for (int i = 0; i < police.Length; i++)
         {
+            // PolicePursuit switches off the police cars that do not take part.
+            policeArrows[i].gameObject.SetActive(police[i].gameObject.activeSelf);
             PlaceArrow(policeArrows[i], police[i]);
         }
 

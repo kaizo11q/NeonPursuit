@@ -10,6 +10,7 @@ public class RacePath : MonoBehaviour
     private Vector3[] points;
     private int[] boundaries;   // start, checkpoints in order, then finish
 
+    public bool ClosedLoop => closedLoop;
     public int Count => points.Length;
 
     private void Awake()

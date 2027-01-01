@@ -1225,7 +1225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20b8bfcc1367d9549b4945924b49f8eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaceManager
-  lapsToWin: 3
+  lapsToWin: 1
   countdownSeconds: 3
   versusComputer: 0
   path: {fileID: 439385029}
@@ -15961,6 +15961,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 33934233}
     m_Modifications:
+    - target: {fileID: 1092187420064564907, guid: 36eb11828b5c71147b630ae92c8c09d4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2025410392712325437, guid: 36eb11828b5c71147b630ae92c8c09d4, type: 3}
       propertyPath: m_Name
       value: Player2
@@ -16336,7 +16340,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d2bc7a6aa701a2428e97ea2891125af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinishGate
-  sendsCarToStart: 1
 --- !u!65 &1021824154
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -18812,7 +18815,7 @@ Camera:
     height: 0.5
   near clip plane: 0.2
   far clip plane: 1600
-  field of view: 62
+  field of view: 42
   orthographic: 0
   orthographic size: 10
   m_Depth: 0
@@ -33573,7 +33576,7 @@ Camera:
     height: 0.5
   near clip plane: 0.2
   far clip plane: 1600
-  field of view: 62
+  field of view: 42
   orthographic: 0
   orthographic size: 10
   m_Depth: 0

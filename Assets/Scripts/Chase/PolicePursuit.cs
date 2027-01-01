@@ -9,7 +9,10 @@ public class PolicePursuit : MonoBehaviour
     public enum State { Patrol, Pursuit, Search, Busted }
 
     [SerializeField] private PlayerCars player;
-    [SerializeField] private PoliceDriver[] police;
+
+    // Change only this number for more or fewer police cars. Set it before you press Play.
+    [SerializeField, Range(1, 10)] private int howManyCars = 6;
+    [SerializeField] private PoliceDriver[] police;         // all ten cars that stand in the scene
 
     [Header("What the police see")]
     [SerializeField] private float sightDistance = 100f;
@@ -43,6 +46,12 @@ public class PolicePursuit : MonoBehaviour
     private void Awake()
     {
         Now = State.Patrol;
+
+        // The cars are placed in the scene by hand. The first ones of the list take part, the others are switched off.
+        for (int i = 0; i < police.Length; i++)
+        {
+            police[i].gameObject.SetActive(i < howManyCars);
+        }
     }
 
     private void FixedUpdate()
@@ -92,6 +101,11 @@ public class PolicePursuit : MonoBehaviour
     // Near enough, in the same time, and no house between the two cars.
     private bool Sees(PoliceDriver car, float distance)
     {
+        if (!car.gameObject.activeSelf)
+        {
+            return false;   // this car does not take part
+        }
+
         Vector3 eyes = car.transform.position + Vector3.up * 1.4f;
         Vector3 playerRoof = PlayerCar.position + Vector3.up;
         bool sameTime = (eyes.x < borderX) == (playerRoof.x < borderX);

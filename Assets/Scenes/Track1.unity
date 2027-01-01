@@ -34789,7 +34789,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d2bc7a6aa701a2428e97ea2891125af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinishGate
-  sendsCarToStart: 0
 --- !u!65 &1766661837
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -69,6 +69,17 @@ public class RaceManager : MonoBehaviour
             Winner = player;
         }
 
+        // Track2 has only 10 metres after the line. Slow the car even if it jumps across.
+        if (!path.ClosedLoop)
+        {
+            player.CarBody.attachedRigidbody.linearDamping = 10f;
+            if (VersusComputer)
+            {
+                PlayerProgress other = player == players[0] ? players[1] : players[0];
+                other.CarBody.attachedRigidbody.linearDamping = 10f;
+            }
+        }
+
         if (VersusComputer)
         {
             Over = true;
@@ -105,7 +116,7 @@ public class RaceManager : MonoBehaviour
         return difference > 0f ? 1 : 2;
     }
 
-    // Before the start and after the finish nobody drives. The cars then roll to a stop.
+    // Before the start and after the finish nobody drives. PlayerProgress then brakes the cars.
     private void SetDriving(bool driving)
     {
         inputs[0].enabled = driving;

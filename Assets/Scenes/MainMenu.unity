@@ -5039,7 +5039,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 1.9 KM   FINISH PORTAL
+  m_Text: 1.9 KM   1 LAP
 --- !u!222 &586565796
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10447,7 +10447,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1.15
-  m_Text: 'First to finish 3 laps wins.
+  m_Text: 'Track 1: 3 laps.   Track 2: 1 lap.
 
     Fall off? Return to the last checkpoint.
 

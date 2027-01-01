@@ -42,7 +42,8 @@ public class PlayerProgress : MonoBehaviour
     private void Update()
     {
         // After the finish the keys are off, and the car brakes by itself until it stands.
-        if (Finished)
+        // Against the computer the race is over for both cars at once, also for the one that is still on the road.
+        if (Finished || race.Over)
         {
             float throttle = cars.Current.ForwardSpeed > 1f ? -1f : 0f;
             cars.Current.SetInput(throttle, 0f);
@@ -66,7 +67,7 @@ public class PlayerProgress : MonoBehaviour
         respawn.SaveCheckpoint(position, place.rotation);
     }
 
-    public void ReachFinish(bool sendToStart)
+    public void ReachFinish()
     {
         // The lap counts only after every checkpoint.
         if (!race.Started || race.Over || Finished || !AllCheckpointsPassed)
@@ -80,20 +81,11 @@ public class PlayerProgress : MonoBehaviour
             Finished = true;
             FinishTime = race.RaceTime;
             race.FinishRace(this);
-        }
-        else
-        {
-            Lap++;
-            lastCheckpoint = 0;
+            return;
         }
 
-        if (sendToStart)
-        {
-            respawn.GoToStart();
-        }
-        else
-        {
-            respawn.SaveStart();
-        }
+        Lap++;
+        lastCheckpoint = 0;
+        respawn.SaveStart();
     }
 }

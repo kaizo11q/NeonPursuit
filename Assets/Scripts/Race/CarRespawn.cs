@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Remembers the last checkpoint of one car, and brings the car back when it falls off the road
 // or stays on its side or roof.
-// Sits on Player1 and Player2. PlayerProgress calls SaveCheckpoint, SaveStart and GoToStart.
+// Sits on Player1 and Player2. PlayerProgress calls SaveCheckpoint and SaveStart.
 // Unity calls FixedUpdate before every physics step.
 public class CarRespawn : MonoBehaviour
 {
@@ -35,9 +35,14 @@ public class CarRespawn : MonoBehaviour
         checkpointRotation = rotation;
     }
 
+    // The car stands still at its last checkpoint. ComputerDriver calls this too, when it is stuck.
     public void RetryFromCheckpoint()
     {
-        MoveCar(0f);
+        cars.Current.Teleport(checkpointPosition, checkpointRotation, 0f);
+        overturnedTime = 0f;
+
+        // The camera jumps to the new place. Otherwise it would fly there through the city.
+        followCamera.PreviousStateIsValid = false;
         sound.PlayOneShot(respawnSound, 0.5f);
     }
 
@@ -45,13 +50,6 @@ public class CarRespawn : MonoBehaviour
     public void SaveStart()
     {
         SaveCheckpoint(startPosition, startRotation);
-    }
-
-    // For a road that does not come back to its start. The car keeps its speed, so the next lap begins at once.
-    public void GoToStart()
-    {
-        SaveStart();
-        MoveCar(cars.Current.ForwardSpeed);
     }
 
     private void FixedUpdate()
@@ -67,14 +65,5 @@ public class CarRespawn : MonoBehaviour
         {
             RetryFromCheckpoint();
         }
-    }
-
-    private void MoveCar(float speed)
-    {
-        cars.Current.Teleport(checkpointPosition, checkpointRotation, speed);
-        overturnedTime = 0f;
-
-        // The camera jumps to the new place. Otherwise it would fly there through the city.
-        followCamera.PreviousStateIsValid = false;
     }
 }

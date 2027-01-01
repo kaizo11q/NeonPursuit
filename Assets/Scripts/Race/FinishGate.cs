@@ -1,20 +1,17 @@
 using UnityEngine;
 
-// The finish line. It ends the lap.
+// The finish line. It ends the lap, and the last lap ends the race of this player.
+// Track1 is a closed road with three laps. Track2 is one drive from the start to the finish, so it has one lap.
 // Sits on Race/Finish, next to its trigger box.
 // Unity calls OnTriggerEnter when a car drives into the box.
 public class FinishGate : MonoBehaviour
 {
-    // Off on Track1, where the road comes back to the start by itself.
-    // On on Track2, where the road ends here, so the gate works like a portal.
-    [SerializeField] private bool sendsCarToStart = true;
-
     private void OnTriggerEnter(Collider other)
     {
         PlayerProgress player = other.GetComponentInParent<PlayerProgress>();
         if (player != null)
         {
-            player.ReachFinish(sendsCarToStart);
+            player.ReachFinish();
         }
     }
 }
