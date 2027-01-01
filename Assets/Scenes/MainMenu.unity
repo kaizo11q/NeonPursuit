@@ -193,7 +193,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1.9999695, y: 0}
+  m_AnchoredPosition: {x: 1.999939, y: 0}
   m_SizeDelta: {x: -3.9999695, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &14608501
@@ -3020,7 +3020,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 2.6 KM   CLOSED LOOP
+  m_Text: 2.8 KM   CLOSED LOOP
 --- !u!222 &315430423
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6290,7 +6290,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 0eea42e67f635d8469f1bfa2965227eb, type: 3}
-    m_FontSize: 32
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -6300,7 +6300,7 @@ MonoBehaviour:
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
-    m_LineSpacing: 1.25
+    m_LineSpacing: 1.15
   m_Text: '<color=#FF33BF>THE POLICE</color>
 
     Three police cars look for you. They know where you are only while one of them can see you.
@@ -6318,7 +6318,7 @@ MonoBehaviour:
 
     <color=#FF33BF>TWO TIMES</color>
 
-    Jump over the gap of a bridge to change between 2027 and 2087.
+    Jump over the gap of a bridge to change between 2027 and 2087. In 2087 you drive a faster neon car.
 
 
     <color=#FF33BF>MAP</color>
@@ -8758,6 +8758,8 @@ MonoBehaviour:
   - {fileID: 218383626}
   - {fileID: 857089012}
   chaseInfo: {fileID: 9920697}
+  raceCars: 
+  chaseCars: 0800000001000000000000000b000000i
   clickSound: {fileID: 1106216525}
 --- !u!82 &1106216525
 AudioSource:

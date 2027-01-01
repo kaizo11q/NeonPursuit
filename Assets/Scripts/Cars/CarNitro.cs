@@ -24,10 +24,6 @@ public class CarNitro : MonoBehaviour
     private void Awake()
     {
         car = GetComponent<CarController>();
-    }
-
-    private void Start()
-    {
         secondsLeft = 0f;
         Stop();
     }
@@ -37,6 +33,14 @@ public class CarNitro : MonoBehaviour
         secondsLeft = Mathf.Min(secondsLeft + seconds, fullSeconds);
         chargeEffect.Play();
         GetComponent<CarAudio>().PlayCharge(seconds);
+    }
+
+    // This car takes the place of another one, so it gets the rest of that charge.
+    public void TakeCharge(CarNitro other)
+    {
+        secondsLeft = other.secondsLeft;
+        other.Stop();
+        Stop();
     }
 
     // A burn pad can drain charge even when the player is saving it.

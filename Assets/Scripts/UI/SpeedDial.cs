@@ -11,21 +11,17 @@ public class SpeedDial : MonoBehaviour
     [SerializeField] private float dialMax = 220f;          // the last number on the dial, in km/h
     [SerializeField] private Slider nitroBar;
 
-    private CarController car;
-    private Rigidbody body;
     private int shownSpeed;
 
     private void Start()
     {
-        car = cars.Current;
-        body = car.GetComponent<Rigidbody>();
         shownSpeed = -1;
     }
 
     private void Update()
     {
         // Horizontal speed in km/h. Falling or jumping should not add to the reading.
-        Vector3 velocity = body.linearVelocity;
+        Vector3 velocity = cars.Current.Velocity;
         velocity.y = 0f;
         int speed = Mathf.RoundToInt(velocity.magnitude * 3.6f);
         if (speed != shownSpeed)
@@ -38,6 +34,6 @@ public class SpeedDial : MonoBehaviour
             needle.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
-        nitroBar.value = car.Nitro.Charge;
+        nitroBar.value = cars.Current.Nitro.Charge;
     }
 }

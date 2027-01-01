@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// One half of the car selection screen: one player looks through all the cars and picks one.
+// One half of the car selection screen: one player looks through the cars and picks one.
 // Sits on the Player 1 and Player 2 objects of the car selection panel.
 // MainMenu calls Open. The buttons call Next, Previous and Confirm. Unity calls Update every frame.
 public class CarSelector : MonoBehaviour
@@ -39,9 +39,17 @@ public class CarSelector : MonoBehaviour
     public int Chosen => chosen;
     public bool Ready { get; private set; }
 
+    private int[] offered;                              // the numbers of the cars to choose from; empty for all cars
+
     // The computer does not press keys: it takes a random car and is ready at once.
-    public void Open(bool computer)
+    public void Open(bool computer, int[] offeredCars)
     {
+        offered = offeredCars;
+        if (!IsOffered(chosen))
+        {
+            chosen = offered[0];
+        }
+
         Ready = computer;
         ownerText.text = computer ? "COMPUTER" : playerName;
         if (computer)
@@ -109,10 +117,20 @@ public class CarSelector : MonoBehaviour
 
     private void Change(int step)
     {
-        // After the last car comes the first one again.
-        chosen = (chosen + step + cars.Length) % cars.Length;
+        // After the last car comes the first one again. Cars that are not offered are left out.
+        do
+        {
+            chosen = (chosen + step + cars.Length) % cars.Length;
+        }
+        while (!IsOffered(chosen));
+
         clickSound.Play();
         ShowCar();
+    }
+
+    private bool IsOffered(int car)
+    {
+        return offered.Length == 0 || System.Array.IndexOf(offered, car) >= 0;
     }
 
     private void ShowCar()

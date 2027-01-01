@@ -25,6 +25,8 @@ public class MainMenu : MonoBehaviour
     [Header("Car selection, Player 1 and Player 2")]
     [SerializeField] private CarSelector[] selectors;
     [SerializeField] private GameObject chaseInfo;          // in the chase, the rules stand in the place of Player 2
+    [SerializeField] private int[] raceCars;                // empty: all the cars
+    [SerializeField] private int[] chaseCars;               // only the cars that have a neon version, see CarChange
 
     [SerializeField] private AudioSource clickSound;
 
@@ -85,7 +87,7 @@ public class MainMenu : MonoBehaviour
     {
         chase = false;
         OpenCarSelection(sceneName);
-        selectors[1].Open(GameChoice.VersusComputer);
+        selectors[1].Open(GameChoice.VersusComputer, raceCars);
     }
 
     public void ChooseChase()
@@ -99,7 +101,7 @@ public class MainMenu : MonoBehaviour
         sceneToLoad = sceneName;
         clickSound.Play();
         Show(carPanel, null);
-        selectors[0].Open(false);
+        selectors[0].Open(false, chase ? chaseCars : raceCars);
         selectors[1].gameObject.SetActive(!chase);
         chaseInfo.SetActive(chase);
     }

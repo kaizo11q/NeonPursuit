@@ -12,7 +12,6 @@ public class ReverseCamera : MonoBehaviour
     [SerializeField] private float swingTime = 0.15f;       // smaller is faster
     [SerializeField] private float sideRoom = 4f;           // metres next to the car that the camera needs to pass it
 
-    private CarController car;
     private Vector3 normalOffset;                           // where the camera sits while the car drives forward
     private float reverseTime;
     private bool lookBack;
@@ -22,14 +21,14 @@ public class ReverseCamera : MonoBehaviour
 
     private void Start()
     {
-        car = cars.Current;
         normalOffset = followCamera.FollowOffset;
     }
 
     private void LateUpdate()
     {
+        CarController car = cars.Current;
         reverseTime = car.Reversing ? reverseTime + Time.deltaTime : 0f;
-        if (!lookBack && reverseTime > waitTime && RoomInFront())
+        if (!lookBack && reverseTime > waitTime && RoomInFront(car.transform))
         {
             lookBack = true;
             // The camera goes around the side of the car that has no wall next to it.
@@ -48,10 +47,10 @@ public class ReverseCamera : MonoBehaviour
     }
 
     // After a hit on a house, the camera waits until the car has left the wall. Otherwise it would be inside the house.
-    private bool RoomInFront()
+    private bool RoomInFront(Transform car)
     {
-        Vector3 roof = car.transform.position + Vector3.up * 2f;
-        Vector3 place = car.transform.TransformPoint(new Vector3(0f, normalOffset.y, -normalOffset.z + 1f));
+        Vector3 roof = car.position + Vector3.up * 2f;
+        Vector3 place = car.TransformPoint(new Vector3(0f, normalOffset.y, -normalOffset.z + 1f));
         return !Physics.Linecast(roof, place, walls);
     }
 }

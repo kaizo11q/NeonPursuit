@@ -14,7 +14,6 @@ public class CarRespawn : MonoBehaviour
     [SerializeField] private AudioSource sound;
     [SerializeField] private AudioClip respawnSound;
 
-    private CarController car;
     private Vector3 startPosition;
     private Quaternion startRotation;
     private Vector3 checkpointPosition;
@@ -23,11 +22,9 @@ public class CarRespawn : MonoBehaviour
 
     private void Start()
     {
-        car = cars.Current;
-
         // Until the first checkpoint, the car comes back to where it started.
-        startPosition = car.transform.position;
-        startRotation = car.transform.rotation;
+        startPosition = cars.Current.transform.position;
+        startRotation = cars.Current.transform.rotation;
         SaveStart();
         overturnedTime = 0f;
     }
@@ -54,15 +51,16 @@ public class CarRespawn : MonoBehaviour
     public void GoToStart()
     {
         SaveStart();
-        MoveCar(car.ForwardSpeed);
+        MoveCar(cars.Current.ForwardSpeed);
     }
 
     private void FixedUpdate()
     {
-        bool fell = car.transform.position.y < checkpointPosition.y - fallLimit;
+        Transform car = cars.Current.transform;
+        bool fell = car.position.y < checkpointPosition.y - fallLimit;
 
         // The up direction of a car on its side or roof does not point to the sky any more.
-        bool overturned = car.transform.up.y < 0.3f;
+        bool overturned = car.up.y < 0.3f;
         overturnedTime = overturned ? overturnedTime + Time.fixedDeltaTime : 0f;
 
         if (fell || overturnedTime > overturnedLimit)
@@ -73,7 +71,7 @@ public class CarRespawn : MonoBehaviour
 
     private void MoveCar(float speed)
     {
-        car.Teleport(checkpointPosition, checkpointRotation, speed);
+        cars.Current.Teleport(checkpointPosition, checkpointRotation, speed);
         overturnedTime = 0f;
 
         // The camera jumps to the new place. Otherwise it would fly there through the city.

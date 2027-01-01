@@ -3,7 +3,7 @@ using UnityEngine;
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
 // PlayerCarInput calls SetInput and SetHandbrake with the player's keys. Unity calls FixedUpdate before every physics step.
-// CarRespawn calls Teleport. BoostPad calls StartPadBoost. HazardPad calls HitPad. PlayerCarInput calls Jump.
+// CarRespawn calls Teleport. PlayerCars calls TakeOver. BoostPad calls StartPadBoost. HazardPad calls HitPad. PlayerCarInput calls Jump.
 public class CarController : MonoBehaviour
 {
     [Header("Speed in metres per second (10 m/s = 36 km/h)")]
@@ -61,7 +61,7 @@ public class CarController : MonoBehaviour
     public bool OnIce => iceLeft > 0f;
 
     // CarAudio reads these three.
-    public float MaxSpeed => maxSpeed;
+    public float MaxSpeed => maxSpeed * SpeedFactor;
     public bool PadActive => padTimeLeft > 0f;
 
     // During a jump and for a moment after the landing, the tyres do not pull the car to the road.
@@ -74,6 +74,12 @@ public class CarController : MonoBehaviour
     // The player holds the key for driving back, and the car really goes back. ReverseCamera reads it.
     public bool Reversing => throttleInput < 0f && ForwardSpeed < -1f;
 
+    // 1 is normal. CarChange makes the cars of 2087 a little faster.
+    public float SpeedFactor { get; set; }
+
+    // Metres per second, with the direction. SpeedDial and the police read it.
+    public Vector3 Velocity => body.linearVelocity;
+
     // PlayerCarInput and PlayerHud reach the nitro of this car through here.
     public CarNitro Nitro { get; private set; }
 
@@ -82,6 +88,7 @@ public class CarController : MonoBehaviour
         body = GetComponent<Rigidbody>();
         wheels = GetComponentsInChildren<CarWheel>();
         Nitro = GetComponent<CarNitro>();
+        SpeedFactor = 1f;
     }
 
     // Both values go from -1 to 1. Throttle: back to forward. Steer: left to right.
@@ -99,20 +106,42 @@ public class CarController : MonoBehaviour
     // Moves the car at once to another place. It drives on straight ahead with the given speed, or stands still with 0.
     public void Teleport(Vector3 position, Quaternion rotation, float speed)
     {
+        Place(position, rotation);
+        body.linearVelocity = rotation * Vector3.forward * speed;
+        body.angularVelocity = Vector3.zero;
+        jumpTimeLeft = 0f;
+        Nitro.Stop();
+    }
+
+    // PlayerCars calls this when the player changes to this car in the middle of the drive:
+    // the same place, the same movement and the same nitro as the other car.
+    public void TakeOver(CarController other)
+    {
+        Place(other.body.position, other.body.rotation);
+        body.linearVelocity = other.body.linearVelocity;
+        body.angularVelocity = other.body.angularVelocity;
+        jumpTimeLeft = other.jumpTimeLeft;
+        ForwardSpeed = other.ForwardSpeed;
+        Grounded = other.Grounded;
+        SetInput(other.throttleInput, other.steerInput);
+        SetHandbrake(other.handbrakeInput);
+        Nitro.TakeCharge(other.Nitro);
+    }
+
+    private void Place(Vector3 position, Quaternion rotation)
+    {
         // Both the model and the physics body move now. The wheels use both in the next step.
         transform.SetPositionAndRotation(position, rotation);
         body.position = position;
         body.rotation = rotation;
-        body.linearVelocity = rotation * Vector3.forward * speed;
-        body.angularVelocity = Vector3.zero;
+
+        // Nothing is left from before.
         Steer = 0f;
         looseTyres = 0f;
         padTimeLeft = 0f;
-        jumpTimeLeft = 0f;
         burnLeft = 0f;
         stickyLeft = 0f;
         iceLeft = 0f;
-        Nitro.Stop();
     }
 
     // A fresh pad restarts the timer. Touching two pads together cannot double it.
@@ -210,6 +239,8 @@ public class CarController : MonoBehaviour
         {
             topSpeed = nitroSpeed;
         }
+
+        topSpeed *= SpeedFactor;
 
         // Limit the target speed without changing this car's saved settings.
         if (Burning) topSpeed *= 0.78f;

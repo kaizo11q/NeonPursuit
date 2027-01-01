@@ -21,13 +21,12 @@ public class PolicePursuit : MonoBehaviour
     [SerializeField] private float bustSeconds = 3f;        // this long stopped by the police
     [SerializeField] private float bustDistance = 9f;
 
-    private Rigidbody playerBody;
     private float hiddenTime;
     private float stoppedTime;
 
     public State Now { get; private set; }
-    public Transform PlayerCar => playerBody.transform;
-    public Vector3 PlayerVelocity => playerBody.linearVelocity;
+    public Transform PlayerCar => player.Current.transform;
+    public Vector3 PlayerVelocity => player.Current.Velocity;
 
     // Where a police car saw the player last, and how the player was moving there.
     public Vector3 LastPlace { get; private set; }
@@ -43,7 +42,6 @@ public class PolicePursuit : MonoBehaviour
 
     private void Awake()
     {
-        playerBody = player.Current.GetComponent<Rigidbody>();
         Now = State.Patrol;
     }
 

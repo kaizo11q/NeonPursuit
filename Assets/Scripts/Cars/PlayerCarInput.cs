@@ -14,12 +14,8 @@ public class PlayerCarInput : MonoBehaviour
     [SerializeField] private InputActionReference handbrakeAction;
     [SerializeField] private float jumpSpeed = 6f;          // metres per second upwards
 
-    private CarController car;
-
-    private void Awake()
-    {
-        car = cars.Current;
-    }
+    // The chase changes the car at a time gate, so always ask for the one that is switched on now.
+    private CarController Car => cars.Current;
 
     private void OnEnable()
     {
@@ -37,32 +33,32 @@ public class PlayerCarInput : MonoBehaviour
         nitroAction.action.Disable();
         jumpAction.action.Disable();
         handbrakeAction.action.Disable();
-        car.SetInput(0f, 0f);
-        car.SetHandbrake(false);
-        car.Nitro.Stop();
+        Car.SetInput(0f, 0f);
+        Car.SetHandbrake(false);
+        Car.Nitro.Stop();
     }
 
     private void Update()
     {
         float throttle = throttleAction.action.ReadValue<float>();
         float steer = steerAction.action.ReadValue<float>();
-        car.SetInput(throttle, steer);
-        car.SetHandbrake(handbrakeAction.action.IsPressed());
+        Car.SetInput(throttle, steer);
+        Car.SetHandbrake(handbrakeAction.action.IsPressed());
 
         // One press is one jump. The time stands still in the pause screen, so a press there does not count.
         if (jumpAction.action.WasPressedThisFrame() && Time.timeScale > 0f)
         {
-            car.Jump(jumpSpeed);
+            Car.Jump(jumpSpeed);
         }
 
         // Releasing the key saves the rest of the charge.
         if (nitroAction.action.IsPressed())
         {
-            car.Nitro.Use();
+            Car.Nitro.Use();
         }
-        else if (car.Nitro.IsActive)
+        else if (Car.Nitro.IsActive)
         {
-            car.Nitro.Stop();
+            Car.Nitro.Stop();
         }
     }
 }
