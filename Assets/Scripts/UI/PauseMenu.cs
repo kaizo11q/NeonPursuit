@@ -3,11 +3,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Esc stops the race and shows the pause screen.
-// Sits on the Race Screens canvas. Unity calls Update every frame. The buttons call Resume, Restart and OpenMainMenu.
+// Esc stops the race or the chase and shows the pause screen.
+// Sits on the Race Screens canvas of the tracks and on the Chase Screens canvas. Unity calls Update every frame. The buttons call Resume, Restart and OpenMainMenu.
 public class PauseMenu : MonoBehaviour
 {
-    [SerializeField] private RaceManager race;
+    [SerializeField] private RaceManager race;      // empty in the chase
     [SerializeField] private GameObject panel;
     [SerializeField] private GameObject firstButton;
 
@@ -20,7 +20,8 @@ public class PauseMenu : MonoBehaviour
     {
         // Update still runs while the time stands still, so Esc can also close the screen.
         bool pressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-        if (pressed && race.Winner == null)
+        bool raceIsOver = race != null && race.Winner != null;
+        if (pressed && !raceIsOver)
         {
             SetPaused(!panel.activeSelf);
         }

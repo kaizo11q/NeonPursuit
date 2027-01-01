@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Drives one car: speed, steering and side grip.
 // Sits on the root object of the car prefab, next to the Rigidbody.
-// PlayerCarInput calls SetInput with the player's keys. Unity calls FixedUpdate before every physics step.
+// PlayerCarInput calls SetInput and SetHandbrake with the player's keys. Unity calls FixedUpdate before every physics step.
 // CarRespawn calls Teleport. BoostPad calls StartPadBoost. HazardPad calls HitPad. PlayerCarInput calls Jump.
 public class CarController : MonoBehaviour
 {
@@ -27,10 +27,18 @@ public class CarController : MonoBehaviour
     [SerializeField] private float steerResponse = 5f;      // how quickly the wheels follow the keys
     [SerializeField] private float grip = 12f;              // how quickly a sideways slide stops
 
+    [Header("While the handbrake is held")]
+    [SerializeField] private float handbrakeSlowing = 8f;   // m/s² that the locked rear wheels take away
+    [SerializeField] private float handbrakeGrip = 3.5f;    // replaces grip, so the back of the car slides out
+    [SerializeField] private float handbrakeTurn = 1.7f;    // the car turns this many times faster
+    [SerializeField] private float gripReturnTime = 0.7f;   // seconds until the tyres hold again after the key
+
     private Rigidbody body;
     private CarWheel[] wheels;
     private float throttleInput;
     private float steerInput;
+    private bool handbrakeInput;
+    private float looseTyres;                               // 1 while the handbrake is held, then back to 0
     private float padTimeLeft;
     private float jumpTimeLeft;
     private float burnLeft;                                 // seconds until the effect of a hazard pad ends
@@ -43,6 +51,9 @@ public class CarController : MonoBehaviour
 
     // True while at least one wheel touches the road. In the air the keys do nothing. CarNitro reads it too.
     public bool Grounded { get; private set; }
+
+    // The rear wheels are locked. CarWheel stops them, CarSkidMarks draws their marks.
+    public bool Handbrake => handbrakeInput && Grounded;
 
     // PlayerHud shows these three.
     public bool Burning => burnLeft > 0f;
@@ -59,6 +70,9 @@ public class CarController : MonoBehaviour
     // A negative product means that the key points against the movement.
     // With the key fully pressed, -10 means braking above 10 m/s (36 km/h).
     public bool Braking => throttleInput * ForwardSpeed < -10f;
+
+    // The player holds the key for driving back, and the car really goes back. ReverseCamera reads it.
+    public bool Reversing => throttleInput < 0f && ForwardSpeed < -1f;
 
     // PlayerCarInput and PlayerHud reach the nitro of this car through here.
     public CarNitro Nitro { get; private set; }
@@ -77,6 +91,11 @@ public class CarController : MonoBehaviour
         steerInput = steer;
     }
 
+    public void SetHandbrake(bool held)
+    {
+        handbrakeInput = held;
+    }
+
     // Moves the car at once to another place. It drives on straight ahead with the given speed, or stands still with 0.
     public void Teleport(Vector3 position, Quaternion rotation, float speed)
     {
@@ -87,6 +106,7 @@ public class CarController : MonoBehaviour
         body.linearVelocity = rotation * Vector3.forward * speed;
         body.angularVelocity = Vector3.zero;
         Steer = 0f;
+        looseTyres = 0f;
         padTimeLeft = 0f;
         jumpTimeLeft = 0f;
         burnLeft = 0f;
@@ -155,6 +175,9 @@ public class CarController : MonoBehaviour
         // In the air the front wheels go back to straight, so a held key cannot turn the car at the moment of landing.
         float wantedSteer = Grounded ? steerInput : 0f;
         Steer = Mathf.MoveTowards(Steer, wantedSteer, steerResponse * Time.fixedDeltaTime);
+
+        // The tyres let go at once, but they need a moment to hold the road again. In that moment the car drifts.
+        looseTyres = Handbrake ? 1f : Mathf.MoveTowards(looseTyres, 0f, Time.fixedDeltaTime / gripReturnTime);
         Turn();
 
         // Only the tyres can accelerate, brake or resist a sideways slide.
@@ -211,6 +234,13 @@ public class CarController : MonoBehaviour
             rate = coasting;    // no key, or still faster than the top speed after a nitro
         }
 
+        // Locked wheels cannot push the car, so the other keys do not count.
+        if (Handbrake)
+        {
+            wantedSpeed = 0f;
+            rate = handbrakeSlowing;
+        }
+
         float newSpeed = Mathf.MoveTowards(ForwardSpeed, wantedSpeed, rate * Time.fixedDeltaTime);
         body.AddForce(transform.forward * (newSpeed - ForwardSpeed), ForceMode.VelocityChange);
     }
@@ -221,6 +251,7 @@ public class CarController : MonoBehaviour
         float speedShare = Mathf.Abs(ForwardSpeed) / maxSpeed;
         float degreesPerSecond = Mathf.Lerp(turnSpeed, turnSpeedAtMax, speedShare);
         degreesPerSecond *= Steer * Mathf.Clamp(ForwardSpeed / speedForFullSteering, -1f, 1f);
+        degreesPerSecond *= Mathf.Lerp(1f, handbrakeTurn, looseTyres);
 
         // Tyres steer only on the road. In the air the car keeps its direction, whatever the player presses.
         if (!Grounded)
@@ -236,7 +267,7 @@ public class CarController : MonoBehaviour
     private void ApplySideGrip()
     {
         float sideSpeed = Vector3.Dot(body.linearVelocity, transform.right);
-        float currentGrip = OnIce ? grip * 0.25f : grip;
+        float currentGrip = Mathf.Lerp(OnIce ? grip * 0.25f : grip, handbrakeGrip, looseTyres);
         body.AddForce(-transform.right * (sideSpeed * currentGrip * Time.fixedDeltaTime), ForceMode.VelocityChange);
     }
 }

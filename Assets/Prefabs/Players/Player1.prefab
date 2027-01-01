@@ -1556,6 +1556,8 @@ MonoBehaviour:
   cars: {fileID: 4957474228302676461}
   arrow: {fileID: 5031139569605997244}
   rivalArrow: {fileID: 2567311345056778001}
+  police: []
+  policeArrows: []
   bottomLeft: {x: 0, y: 0}
   topRight: {x: 0, y: 0}
 --- !u!1 &8166834856278374349
@@ -1643,6 +1645,7 @@ GameObject:
   - component: {fileID: 2850652990117754081}
   - component: {fileID: 8295859514300655163}
   - component: {fileID: 395614904113472730}
+  - component: {fileID: 6347678623024918841}
   m_Layer: 0
   m_Name: Player1
   m_TagString: Untagged
@@ -1725,6 +1728,7 @@ MonoBehaviour:
   steerAction: {fileID: -100217997035404251, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
   nitroAction: {fileID: 7247644552940338915, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
   jumpAction: {fileID: -409077503927746413, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
+  handbrakeAction: {fileID: 3605437912715501081, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
   jumpSpeed: 6
 --- !u!114 &8295859514300655163
 MonoBehaviour:
@@ -1761,6 +1765,26 @@ MonoBehaviour:
   sideOffset: -4
   sound: {fileID: 5214786399082399435}
   checkpointSound: {fileID: 8300000, guid: 44c79f09c2f5ce740bda6c7e485037e6, type: 3}
+--- !u!114 &6347678623024918841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8209476082371295109}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5314d9cc96f3b489a60c59b09738e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReverseCamera
+  cars: {fileID: 4957474228302676461}
+  followCamera: {fileID: 7224654528987625047}
+  walls:
+    serializedVersion: 2
+    m_Bits: 128
+  waitTime: 0.25
+  swingTime: 0.15
+  sideRoom: 4
 --- !u!1 &8491079873104144742
 GameObject:
   m_ObjectHideFlags: 0

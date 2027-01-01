@@ -81,8 +81,12 @@ public class CarWheel : MonoBehaviour
 
     private void Update()
     {
-        // Rolling: in one full turn a wheel covers its own circumference.
-        spinAngle += car.ForwardSpeed / radius * Mathf.Rad2Deg * Time.deltaTime;
+        // Rolling: in one full turn a wheel covers its own circumference. The handbrake locks the rear wheels.
+        bool locked = car.Handbrake && steerAngle == 0f;
+        if (!locked)
+        {
+            spinAngle += car.ForwardSpeed / radius * Mathf.Rad2Deg * Time.deltaTime;
+        }
 
         // The bottom of the tyre always stands on the road, also on a hard landing. In the air the wheel hangs down.
         ModelHeight = FindRoad(out RaycastHit hit) ? travel + radius - hit.distance : -travel;

@@ -10,6 +10,7 @@ public class CarSkidMarks : MonoBehaviour
     [SerializeField] private float startSlip = 2.1f;  // sideways speed in m/s
     [SerializeField] private float stopSlip = 1.45f;
 
+    private CarController car;
     private CarWheel wheel;
     private Rigidbody body;
     private bool sliding;
@@ -20,6 +21,7 @@ public class CarSkidMarks : MonoBehaviour
 
     private void Awake()
     {
+        car = GetComponentInParent<CarController>();
         wheel = GetComponent<CarWheel>();
         body = GetComponentInParent<Rigidbody>();
     }
@@ -41,8 +43,10 @@ public class CarSkidMarks : MonoBehaviour
         // Turning moves a rear tyre sideways even if the centre of the car slides less.
         Vector3 velocity = body.GetPointVelocity(hit.point);
         float slip = Mathf.Abs(Vector3.Dot(velocity, body.transform.right));
+        // A wheel locked by the handbrake also leaves a mark when it slides straight on.
+        bool locked = car.Handbrake && Mathf.Abs(car.ForwardSpeed) > 3f;
         // Two thresholds keep a small change in grip from breaking up the line.
-        if (slip < (sliding ? stopSlip : startSlip))
+        if (!locked && slip < (sliding ? stopSlip : startSlip))
         {
             sliding = false;
             return;

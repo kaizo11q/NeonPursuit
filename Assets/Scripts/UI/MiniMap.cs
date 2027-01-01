@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Shows both cars on the map: the gold arrow is this player, the pink one is the rival.
+// Shows the cars on the map: the gold arrow is this player, the pink one is the rival, the blue ones are the police.
 // Sits on the route image. Its child arrows point up in the artwork.
 // Unity calls LateUpdate after the cars have moved.
 public class MiniMap : MonoBehaviour
@@ -8,6 +8,10 @@ public class MiniMap : MonoBehaviour
     [SerializeField] private PlayerCars cars;
     [SerializeField] private RectTransform arrow;
     [SerializeField] private RectTransform rivalArrow;
+
+    [Header("Only in the chase")]
+    [SerializeField] private Transform[] police;            // the police cars
+    [SerializeField] private RectTransform[] policeArrows;  // one for each of them
 
     [Header("World X and Z at the corners of the map, in metres")]
     [SerializeField] private Vector2 bottomLeft;
@@ -40,6 +44,11 @@ public class MiniMap : MonoBehaviour
 
     private void LateUpdate()
     {
+        for (int i = 0; i < police.Length; i++)
+        {
+            PlaceArrow(policeArrows[i], police[i]);
+        }
+
         PlaceArrow(arrow, cars.Current.transform);
         if (rival == null)
         {

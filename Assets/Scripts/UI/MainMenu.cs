@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Changes between the screens of the main menu and starts the race.
+// Changes between the screens of the main menu and starts the race or the chase.
 // Sits on the Menu Canvas in the MainMenu scene. The buttons call the public methods.
 public class MainMenu : MonoBehaviour
 {
@@ -24,10 +24,12 @@ public class MainMenu : MonoBehaviour
 
     [Header("Car selection, Player 1 and Player 2")]
     [SerializeField] private CarSelector[] selectors;
+    [SerializeField] private GameObject chaseInfo;          // in the chase, the rules stand in the place of Player 2
 
     [SerializeField] private AudioSource clickSound;
 
-    private string trackScene;
+    private string sceneToLoad;
+    private bool chase;                                     // one player against the police
 
     private void Start()
     {
@@ -46,9 +48,9 @@ public class MainMenu : MonoBehaviour
             // A button stays selected after a mouse click, and the arrow keys of Player 2 would move from it.
             EventSystem.current.SetSelectedGameObject(null);
 
-            if (selectors[0].Ready && selectors[1].Ready)
+            if (selectors[0].Ready && (chase || selectors[1].Ready))
             {
-                StartRace();
+                StartGame();
             }
         }
     }
@@ -81,17 +83,31 @@ public class MainMenu : MonoBehaviour
     // The two track buttons call this with the name of their scene.
     public void ChooseTrack(string sceneName)
     {
-        trackScene = sceneName;
+        chase = false;
+        OpenCarSelection(sceneName);
+        selectors[1].Open(GameChoice.VersusComputer);
+    }
+
+    public void ChooseChase()
+    {
+        chase = true;
+        OpenCarSelection("Chase");
+    }
+
+    private void OpenCarSelection(string sceneName)
+    {
+        sceneToLoad = sceneName;
         clickSound.Play();
         Show(carPanel, null);
         selectors[0].Open(false);
-        selectors[1].Open(GameChoice.VersusComputer);
+        selectors[1].gameObject.SetActive(!chase);
+        chaseInfo.SetActive(chase);
     }
 
     public void Back()
     {
         clickSound.Play();
-        if (carPanel.activeSelf)
+        if (carPanel.activeSelf && !chase)
         {
             Show(trackPanel, trackFirstButton);
         }
@@ -121,11 +137,11 @@ public class MainMenu : MonoBehaviour
         EventSystem.current.SetSelectedGameObject(firstButton);
     }
 
-    private void StartRace()
+    private void StartGame()
     {
         GameChoice.Cars[0] = selectors[0].Chosen;
         GameChoice.Cars[1] = selectors[1].Chosen;
         GameChoice.MadeInMenu = true;
-        SceneManager.LoadScene(trackScene);
+        SceneManager.LoadScene(sceneToLoad);
     }
 }

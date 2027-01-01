@@ -84,6 +84,10 @@ PrefabInstance:
       propertyPath: throttleAction
       value: 
       objectReference: {fileID: 7335645908040637733, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
+    - target: {fileID: 2850652990117754081, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
+      propertyPath: handbrakeAction
+      value: 
+      objectReference: {fileID: 7317291674596353008, guid: 5bd8b5cc866e4d14b802a3612fffd33a, type: 3}
     - target: {fileID: 3481626355715668663, guid: f3f9ffa257dd94a4496abcc045eecbc6, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0.5
